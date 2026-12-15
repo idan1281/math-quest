@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מסע המספרים</title>
+<meta name="claude:search" content="משחק תרגול בחשבון בעברית: מפת איים בים, וכל אי הוא נושא – כפל, חילוק, סדר פעולות, שברים, מספרים עשרוניים, אחוזים, חקר נתונים, מעגל ועיגול. עונים על שאלות אמריקאיות שנוצרות מחדש בכל סיבוב, מקבלים הסבר לכל תשובה ואוספים כוכבים. Math practice quiz game with an island map, multiple-choice questions and explanations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#2a93dc,#0c2f4d);--sea2:light-dark(#1769ad,#06182b);--sand:light-dark(#f6d68d,#dcbc72);--sand2:light-dark(#d9a955,#a6823f);--ink:#10233a;--paper:light-dark(#fffdf7,#122b45);--pink:light-dark(#f2483a,#ff7a6b);--ok:light-dark(#0b8a66,#3cc79a);--line:light-dark(#e4dccb,#2a4a6a);--txt:light-dark(#10233a,#eaf3fb);--soft:light-dark(#566779,#a3b7cb);--opt:light-dark(#fff,#18385a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:linear-gradient(var(--sea),var(--sea2)) fixed;background-color:var(--sea);color:#fff;font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.05}
+button{font-family:inherit}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;max-width:1100px;margin:0 auto;padding:24px 16px 8px}
+h1{font-size:clamp(36px,6vw,52px);margin:0}
+header p{margin:6px 0 0;max-width:60ch;color:#e3f1ff}
+.tot{display:flex;gap:8px;align-items:center;font:400 19px "Secular One",sans-serif;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 16px}
+.tot svg{width:22px;height:22px}
+#map{max-width:1100px;margin:0 auto;padding:0 16px 32px}
+#sea{display:block;width:100%;height:auto;overflow:visible}
+.isl{cursor:pointer;outline:none}
+.isl .sh{fill:#001a33;opacity:.18}
+.isl .fo{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:3}
+.isl .sd{fill:var(--sand)}.isl .sd2{fill:var(--sand2)}
+.isl:hover .sd{fill:#ffe3a3}
+.isl:focus-visible .fo{stroke:var(--pink);stroke-opacity:1;stroke-width:7}
+.gl{font:400 46px "Secular One",sans-serif;fill:var(--ink);text-anchor:middle}
+.gi rect,.gi .dt{fill:var(--ink)}.gi line,.gi .rg{stroke:var(--ink);fill:none}.gi .pk{fill:var(--pink)}
+.lb{font:500 25px Rubik,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:var(--sea2);stroke-width:7px;stroke-linejoin:round}
+.st{fill:rgba(255,255,255,.32)}.st.on{fill:var(--pink);stroke:#fff;stroke-width:1.5}
+.rt{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:4;stroke-dasharray:2 14;stroke-linecap:round}
+.wv{fill:none;stroke:#fff;stroke-opacity:.28;stroke-width:3;stroke-linecap:round}
+#boat{transition:transform .8s ease-in-out;pointer-events:none}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.hull{fill:#8a4422}.mast{stroke:#4a2410;stroke-width:3}.sail{fill:#fff}.sail2{fill:var(--pink)}
+.note{color:#e3f1ff;max-width:70ch;margin:8px auto 0;text-align:center;font-size:15px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bar h2{flex:1;margin:0;font-size:clamp(24px,4vw,32px)}
+.hud{display:flex;gap:14px;align-items:center;font-weight:500}
+.hud svg{width:26px;height:24px}
+.ht{fill:var(--pink)}.ht.off{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:2}
+.stk{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 10px;font-size:14px}
+.prog{height:10px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--pink);transition:width .4s}
+.card{background:var(--paper);color:var(--txt);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 18px 40px rgba(0,20,50,.28)}
+.qn{margin:0 0 8px;color:var(--soft);font-size:14px}
+.q{font-size:clamp(20px,3.4vw,25px);line-height:1.55;margin-bottom:20px}
+.m{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.15;margin:0 .12em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}}
+.op{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--opt);color:inherit;font:500 20px Rubik,sans-serif;text-align:start;cursor:pointer}
+.op .m{white-space:nowrap}
+.op:hover:not(:disabled){border-color:var(--sea)}
+.op:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.kn{flex:none;width:28px;height:28px;border-radius:50%;background:light-dark(#e6f0fa,#0c2f4d);display:grid;place-items:center;font-size:14px;color:var(--soft)}
+.op.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--opt))}
+.op.bad{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 15%,var(--opt))}
+.op:disabled{cursor:default}
+.op:disabled:not(.good):not(.bad){opacity:.5}
+.rem{font-size:.8em;color:var(--soft)}
+.fb{margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)}
+#fbt{font:400 24px "Secular One",sans-serif;margin:0 0 6px}#fbt.ok{color:var(--ok)}#fbt.no{color:var(--pink)}
+#fbx{font-size:17px;line-height:1.75}
+.btn{font:500 18px Rubik,sans-serif;min-height:48px;padding:10px 24px;border-radius:999px;border:0;background:var(--pink);color:#fff;cursor:pointer;margin-top:14px}
+.btn:focus-visible,.ghost:focus-visible{outline:3px solid var(--txt);outline-offset:2px}
+.ghost{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;min-height:44px;padding:8px 18px;font:500 16px Rubik,sans-serif;cursor:pointer}
+.ghost:focus-visible{outline-color:#fff}
+.ghost2{background:transparent;color:var(--txt);border:2px solid var(--line)}
+.chart{margin:12px 0 4px;display:grid;gap:6px;font-size:15px}
+.br{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.2em;align-items:center;gap:8px}
+.br i{display:block;height:18px;background:var(--sea);border-radius:4px}
+.br b{font-variant-numeric:tabular-nums}
+.cir{display:block;width:min(200px,60%);margin:12px auto 0;color:var(--txt)}
+.cir .c{fill:none;stroke:currentColor;stroke-width:3}.cir .c.fl{fill:var(--pink);fill-opacity:.35}
+.cir .hl{stroke:var(--pink);stroke-width:7;stroke-linecap:round}.cir .dot{fill:currentColor}
+.cir text{fill:currentColor;font:600 16px Rubik,sans-serif}
+.end{text-align:center}.end h2{font-size:clamp(32px,5vw,46px);margin:0}
+.bigst svg{width:64px;height:64px;margin:12px 4px 4px}
+.big{font:400 26px "Secular One",sans-serif;margin:4px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){#boat,.prog i{transition:none}.bob{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>מסע המספרים</h1>
+    <p>בחרו אי, ענו על 8 שאלות ואספו כוכבים. אחרי כל תשובה יש הסבר קצר. שלוש טעויות, והסירה חוזרת לנמל.</p>
+  </div>
+  <div class="tot" id="tot"></div>
+</header>
+
+<main id="map">
+  <svg id="sea" role="group" aria-label="מפת האיים"></svg>
+  <p class="note">הנושאים לפי רשימת החומר למבחן: מספרים טבעיים, שברים, מספרים עשרוניים, אחוזים, חקר נתונים, מעגל ועיגול. בשאלות המעגל π = 3.14. השאלות מתחלפות בכל סיבוב.</p>
+</main>
+
+<main id="play" hidden>
+  <div class="wrap">
+    <div class="bar">
+      <button id="back" class="ghost">חזרה למפה</button>
+      <h2 id="pt"></h2>
+      <div class="hud"><span id="ph" role="img"></span><span id="pk" class="stk" hidden></span><span>ניקוד <b id="ps">0</b></span></div>
+    </div>
+    <div class="prog"><i id="pb"></i></div>
+    <section class="card" aria-live="polite">
+      <p id="pn" class="qn"></p>
+      <div id="pq" class="q"></div>
+      <div id="po" class="opts"></div>
+      <div id="fb" class="fb" hidden>
+        <p id="fbt"></p>
+        <div id="fbx"></div>
+        <button id="next" class="btn"></button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="done" hidden>
+  <div class="wrap">
+    <section class="card end">
+      <h2 id="dt"></h2>
+      <div id="ds" class="bigst"></div>
+      <p id="dl" class="big"></p>
+      <p id="dm"></p>
+      <div class="row"><button id="again" class="btn">עוד סיבוב</button><button id="tomap" class="btn ghost2">חזרה למפה</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+//GEN-START
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const red=(n,d)=>{const g=gcd(n,d)||1;return[n/g,d/g]};
+const D=x=>String(+(+x).toFixed(6));
+const N=x=>Number.isInteger(x)&&Math.abs(x)>=10000?x.toLocaleString('en-US'):D(x);
+const M=s=>`<span class="m" dir="ltr">${s}</span>`;
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const mx=(w,n,d)=>`${w}${fr(n,d)}`;
+const mix=(n,d)=>{[n,d]=red(n,d);if(d===1)return M(n);const w=Math.floor(n/d);return M((w||'')+fr(n%d,d))};
+const FR={fmt:v=>mix(v[0],v[1]),key:([n,d])=>red(n,d).join('/')};
+const num=v=>M(N(v));
+
+function Q(q,ans,ds,ex,o={}){
+  const fmt=o.fmt||(typeof ans==='number'?num:s=>s),key=o.key||String;
+  const opts=[ans],seen=new Set([key(ans)]);
+  const add=v=>{if(opts.length>=4||v==null)return;if(typeof v==='number'&&(!isFinite(v)||v<=0))return;if(Array.isArray(v)&&(v[0]<=0||v[1]<0))return;const k=key(v);if(seen.has(k))return;seen.add(k);opts.push(v)};
+  ds.forEach(add);
+  if(typeof ans==='number'){const s=Number.isInteger(ans)?Math.max(1,Math.round(ans/10)):Math.max(.1,+(ans/10).toFixed(1));for(let t=1;opts.length<4&&t<40;t++)add(+(ans+(t%2?1:-1)*Math.ceil(t/2)*s).toFixed(3))}
+  return{q,ans:key(ans),ex,ch:shuf(opts).map(v=>({k:key(v),h:fmt(v)}))};
+}
+
+function gMult(){
+  if(Math.random()<.35){
+    const a=R(14,68);let b;do b=R(12,36);while(b%10===0);
+    const u=b%10,t=b-u,p=a*b;
+    return Q(`למשרד הגיעו ${M(a)} ארגזים, ובכל ארגז ${M(b)} בקבוקי מים. כמה בקבוקים הגיעו בסך הכול?`,p,[a*u+a*(t/10),p+a,p-b,a+b],
+      `מפרקים את ${M(b)} לעשרות ויחידות: ${M(`${a} × ${t} = ${a*t}`)} ועוד ${M(`${a} × ${u} = ${a*u}`)}. ביחד: ${M(N(p))}.`)}
+  const a=R(104,489);let b;do b=R(13,48);while(b%10===0);
+  const u=b%10,t=b-u,p=a*b;
+  return Q(M(`${a} × ${b} = ?`),p,[a*u+a*(t/10),p+10*a,p-a,p+100],
+    `מפרקים את ${M(b)} לעשרות ויחידות: ${M(`${a} × ${t} = ${N(a*t)}`)} ועוד ${M(`${a} × ${u} = ${N(a*u)}`)}. ביחד: ${M(N(p))}. טעות נפוצה: לשכוח את האפס בשורת העשרות.`)
+}
+
+function gDiv(){
+  if(Math.random()<.3){
+    let d,n,q,r;do{d=R(12,45);n=R(130,700);q=Math.floor(n/d);r=n%d}while(!r);
+    return Q(`${M(n)} עובדים יוצאים ליום גיבוש. בכל אוטובוס יש ${M(d)} מקומות. כמה אוטובוסים צריך להזמין לכל הפחות?`,q+1,[q,q+2,q-1],
+      `${M(`${n} : ${d} = ${q}`)} ושארית ${M(r)}. גם ל־${M(r)} העובדים שנשארו צריך אוטובוס, ולכן ${M(q+1)}.`)}
+  let d,q,r,n;do{d=R(12,48);q=R(5,45);r=Math.random()<.5?0:R(1,d-1);n=d*q+r}while(n<100||n>999);
+  const f=([q,r])=>M(q)+(r?` <span class="rem">שארית ${M(r)}</span>`:'');
+  return Q(M(`${n} : ${d} = ?`),[q,r],[[q+1,r],[q-1,r],[q,(r+R(1,d-1))%d],[q+10,r],[q+2,r]],
+    M(`${d} × ${q} = ${d*q}`)+(r?`, ו־${M(`${n} − ${d*q} = ${r}`)} היא השארית (תמיד קטנה מ־${M(d)}).`:'. החילוק יוצא בדיוק, בלי שארית.'),
+    {fmt:f,key:v=>v.join(',')})
+}
+
+function gOrder(){
+  const t=R(0,4);let e,a,b,c,d,ans,w,ex;
+  if(t===0){a=R(5,30);b=R(3,9);c=R(3,9);e=`${a} + ${b} × ${c}`;ans=a+b*c;w=(a+b)*c;
+    ex=`קודם כפל: ${M(`${b} × ${c} = ${b*c}`)}, ואז חיבור: ${M(`${a} + ${b*c} = ${ans}`)}.`}
+  else if(t===1){a=R(3,12);b=R(2,9);c=R(3,8);e=`(${a} + ${b}) × ${c}`;ans=(a+b)*c;w=a+b*c;
+    ex=`קודם הסוגריים: ${M(`${a} + ${b} = ${a+b}`)}, ואז ${M(`${a+b} × ${c} = ${ans}`)}.`}
+  else if(t===2){c=R(2,9);const q=R(2,9);b=c*q;a=R(b+1,b+40);e=`${a} − ${b} : ${c}`;ans=a-q;w=(a-b)%c?a-b:(a-b)/c;
+    ex=`קודם חילוק: ${M(`${b} : ${c} = ${q}`)}, ואז חיסור: ${M(`${a} − ${q} = ${ans}`)}.`}
+  else if(t===3){do{a=R(3,9);b=R(3,9);c=R(2,6);d=R(2,6)}while(a*b<=c*d);e=`${a} × ${b} − ${c} × ${d}`;ans=a*b-c*d;w=(a*b-c)*d;
+    ex=`שני הכפלים קודם: ${M(`${a} × ${b} = ${a*b}`)} ו־${M(`${c} × ${d} = ${c*d}`)}, ואז ${M(`${a*b} − ${c*d} = ${ans}`)}.`}
+  else{a=R(2,20);b=R(2,6);c=R(6,12);d=R(1,5);e=`${a} + ${b} × (${c} − ${d})`;ans=a+b*(c-d);w=(a+b)*(c-d);
+    ex=`סוגריים: ${M(`${c} − ${d} = ${c-d}`)}, כפל: ${M(`${b} × ${c-d} = ${b*(c-d)}`)}, חיבור: ${M(`${a} + ${b*(c-d)} = ${ans}`)}.`}
+  return Q(M(`${e} = ?`),ans,[w,ans+c,ans-1],ex+' סדר הפעולות: סוגריים, אחר כך כפל וחילוק, ובסוף חיבור וחיסור.')
+}
+
+const pf=()=>{const d=R(2,9);return red(R(1,d-1),d)};
+function gFrac(){
+  const t=R(0,5),s=(n,d)=>{const[a,b]=red(n,d);return(a!==n||a>=b)?' = '+mix(n,d):''};
+  const[n1,d1]=pf(),[n2,d2]=pf();
+  if(t===0)return Q(M(`${fr(n1,d1)} × ${fr(n2,d2)} = ?`),[n1*n2,d1*d2],[[n1+n2,d1+d2],[n1*d2,d1*n2],[n1*n2,d1+d2],[n1+n2,d1*d2],[n1*n2+1,d1*d2],[n1*n2,d1*d2+1]],
+    `כופלים מונה במונה ומכנה במכנה: ${M(fr(n1*n2,d1*d2))}${s(n1*n2,d1*d2)}.`,FR);
+  if(t===1){const w=R(2,9);return Q(M(`${w} × ${fr(n1,d1)} = ?`),[w*n1,d1],[[n1,w*d1],[w+n1,d1],[w*n1,w*d1],[w*n1+1,d1],[w*n1+2,d1]],
+    `כופלים רק את המונה: ${M(fr(w*n1,d1))}${s(w*n1,d1)}.`,FR)}
+  if(t===2)return Q(M(`${fr(n1,d1)} : ${fr(n2,d2)} = ?`),[n1*d2,d1*n2],[[n1*n2,d1*d2],[d1*n2,n1*d2],[n1*d2+1,d1*n2],[n1*d2,d1*n2+1],[n1*d2+2,d1*n2]],
+    `חילוק בשבר = כפל בשבר ההפוך: ${M(`${fr(n1,d1)} × ${fr(d2,n2)} = ${fr(n1*d2,d1*n2)}`)}${s(n1*d2,d1*n2)}.`,FR);
+  if(t===3){
+    const m=()=>{const d=pick([2,3,4,5]);return[R(1,3),R(1,d-1),d]};
+    const[w1,a1,b1]=m(),[w2,a2,b2]=m(),i1=w1*b1+a1,i2=w2*b2+a2,B=b1*b2;
+    return Q(M(`${mx(w1,a1,b1)} × ${mx(w2,a2,b2)} = ?`),[i1*i2,B],[[w1*w2*B+a1*a2,B],[i1*i2+B,B],[i1*i2-B,B],[i1*i2+2*B,B]],
+      `הופכים לשברים מדומים: ${M(`${mx(w1,a1,b1)} = ${fr(i1,b1)}`)} ו־${M(`${mx(w2,a2,b2)} = ${fr(i2,b2)}`)}. כופלים: ${M(fr(i1*i2,B))} = ${mix(i1*i2,B)}. טעות נפוצה: לכפול רק שלמים בשלמים ושברים בשברים.`,FR)}
+  if(t===4){const w=R(2,9);return Q(M(`${w} : ${fr(n1,d1)} = ?`),[w*d1,n1],[[w*n1,d1],[n1,w*d1],[w*d1+1,n1],[w*d1+2,n1]],
+    `${M(`${w} × ${fr(d1,n1)} = ${fr(w*d1,n1)}`)}${s(w*d1,n1)}. בודקים: כמה פעמים ${M(fr(n1,d1))} נכנס ב־${M(w)}.`,FR)}
+  const k=R(3,12),q=d1*k,ans=n1*k;
+  return Q(`${M(fr(n1,d1))} מתוך ${M(q)} העובדים בצוות עובדים היום מהבית. כמה עובדים עובדים מהבית?`,ans,[k,q-ans,q*n1,ans+n1],
+    `מחלקים ל־${M(d1)} חלקים: ${M(`${q} : ${d1} = ${k}`)}, ולוקחים ${M(n1)} חלקים: ${M(`${k} × ${n1} = ${ans}`)}.`)
+}
+
+const FD=[[1,4,.25],[3,4,.75],[2,5,.4],[3,5,.6],[1,8,.125],[7,20,.35],[9,25,.36],[3,50,.06],[1,2,.5],[7,10,.7],[13,20,.65],[4,5,.8]];
+function gDec(){
+  const t=R(0,6);
+  if(t===0){const a=R(101,999)/100,b=R(11,99)/10,ans=+(a+b).toFixed(2);
+    return Q(M(`${D(a)} + ${D(b)} = ?`),ans,[+(a+b/10).toFixed(3),+(ans+1).toFixed(2),+(ans-.1).toFixed(2)],
+      `מיישרים לפי הנקודה העשרונית: ${M(`${a.toFixed(2)} + ${b.toFixed(2)} = ${ans.toFixed(2)}`)}.`)}
+  if(t===1){const a=R(41,99)/10,b=R(101,399)/100,ans=+(a-b).toFixed(2);
+    return Q(M(`${D(a)} − ${D(b)} = ?`),ans,[+(a-b/10).toFixed(3),+(ans+.1).toFixed(2),+(ans+1).toFixed(2)],
+      `משלימים אפס ומיישרים לפי הנקודה: ${M(`${a.toFixed(2)} − ${b.toFixed(2)} = ${ans.toFixed(2)}`)}.`)}
+  if(t===2){const A=Math.random()<.5?R(2,9):R(11,49),B=R(2,9),a=A/10,b=B/10,ans=+(a*b).toFixed(4);
+    return Q(M(`${D(a)} × ${D(b)} = ?`),ans,[+(ans*10).toFixed(3),+(ans/10).toFixed(5),+(a+b).toFixed(2)],
+      `כופלים בלי הנקודה: ${M(`${A} × ${B} = ${A*B}`)}. בשני הגורמים יש יחד שתי ספרות אחרי הנקודה, לכן ${M(D(ans))}.`)}
+  if(t===3){const x=R(101,9999)/100,p=pick([10,100,1000]),mul=Math.random()<.5,f=(v)=>+v.toFixed(6),ans=f(mul?x*p:x/p);
+    return Q(M(`${D(x)} ${mul?'×':':'} ${p} = ?`),ans,[f(mul?x/p:x*p),f(mul?x*p*10:x/p/10),f(mul?x*p/10:x/p*10)],
+      `${mul?'בכפל':'בחילוק'} ב־${M(p)} מזיזים את הנקודה ${String(p).length-1} מקומות ${mul?'ימינה':'שמאלה'}: ${M(D(ans))}.`)}
+  if(t===4){const b=pick([.2,.4,.5,.8,.3,.6,.25,1.2]),q=R(2,15),a=+(b*q).toFixed(3),m=b===.25?100:10;
+    return Q(M(`${D(a)} : ${D(b)} = ?`),q,[q/10,q*10,+(a*b).toFixed(3)],
+      `מכפילים את שני המספרים ב־${M(m)} כדי שהמחלק יהיה שלם: ${M(`${D(a*m)} : ${D(b*m)} = ${q}`)}.`)}
+  if(t===5){const x=R(3,8),y=R(1,9),ans=`0.${x}0${y}`,o=[`0.${x}`,`0.${x-1}${y}`,`0.${x-1}${y}${y}`];
+    return Q('איזה מספר הכי גדול?',ans,o,
+      `משווים ספרה אחר ספרה מהנקודה. בעשיריות הכי גדולה הספרה ${M(x)}, ובין ${M('0.'+x)} ל־${M(ans)} מכריעות האלפיות. מספר עם יותר ספרות אינו בהכרח גדול יותר.`,{fmt:M})}
+  const[n,d,v]=pick(FD),f=Number.isInteger(+(v*10).toFixed(6))?10:Number.isInteger(+(v*100).toFixed(6))?100:1000;
+  return Q(`כתבו כמספר עשרוני: ${M(fr(n,d))}`,v,[parseFloat(`${n}.${d}`),+(v*10).toFixed(3),+(v/10).toFixed(4)],
+    `מרחיבים למכנה ${M(f)}: ${M(`${fr(n,d)} = ${fr(Math.round(v*f),f)} = ${D(v)}`)}.`)
+}
+
+function gPct(){
+  const t=R(0,3);
+  if(t<2){const p=pick([5,10,15,20,25,30,40,50,60,75]),u=100/gcd(p,100),b=u*R(2,Math.max(2,Math.floor(400/u))),part=b*p/100;
+    if(t===0)return Q(pick([`כמה זה ${M(p+'%')} מתוך ${M(b)}?`,`בחודש שעבר התקיימו ${M(b)} ישיבות, ו־${M(p+'%')} מהן התחילו באיחור. בכמה ישיבות היה איחור?`]),part,[b-part,+(b/p).toFixed(2),p,part*2],
+      `מוצאים ${M('1%')}: ${M(`${b} : 100 = ${D(b/100)}`)}, וכופלים ב־${M(p)}: ${M(`${D(b/100)} × ${p} = ${part}`)}.`);
+    return Q(`${M(p+'%')} מהעובדים בחברה הם ${M(part)} עובדים. כמה עובדים יש בחברה?`,b,[+(part*p/100).toFixed(2),part+p,b*2,b/2],
+      `${M(p+'%')} הם ${M(part)}, אז ${M('1%')} הוא ${M(`${part} : ${p} = ${D(part/p)}`)}, ו־${M('100%')} הם ${M(`${D(part/p)} × 100 = ${b}`)}.`)}
+  if(t===2){const p=pick([5,10,15,20,25,30,50]),pr=R(2,30)*20,up=Math.random()<.5,ch=pr*p/100,ans=up?pr+ch:pr-ch;
+    return Q(`מחיר מנוי לחדר הכושר היה ${M(pr)} ₪ ${up?'ועלה':'וירד'} ב־${M(p+'%')}. מה המחיר החדש בשקלים?`,ans,[ch,up?pr-ch:pr+ch,up?pr+p:pr-p],
+      `השינוי: ${M(`${pr} × ${p} : 100 = ${D(ch)}`)} ₪, ולכן ${M(`${pr} ${up?'+':'−'} ${D(ch)} = ${D(ans)}`)} ₪. אפשר גם בצעד אחד: ${M(`${pr} × ${D((100+(up?p:-p))/100)}`)}.`)}
+  const p=pick([10,20,25,40,50]),old=R(2,20)*20,up=Math.random()<.5,ch=old*p/100,nw=up?old+ch:old-ch;
+  return Q(`מספר המשתתפים בהדרכה ${up?'עלה':'ירד'} מ־${M(old)} ל־${M(nw)}. בכמה אחוזים ${up?'עלה':'ירד'}?`,p,[Math.round(ch/nw*100),ch,100-p],
+    `השינוי הוא ${M(ch)}. מחלקים בכמות המקורית (לפני השינוי): ${M(`${ch} : ${old} × 100 = ${p}%`)}.`,{fmt:v=>M(v+'%')})
+}
+
+const CTX=[['כוסות קפה שהוכנו במטבחון','יום'],['פגישות ביומן','יום'],['קריאות תמיכה שנפתחו','שבוע'],['עובדים שהגיעו ברכבת','יום']];
+const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳'];
+function gData(){
+  const t=R(0,4),[what,unit]=pick(CTX),n=t===2?6:pick([5,7]);
+  let v=Array.from({length:n},()=>R(2,20)),m=0;
+  if(t===0){const s=v.reduce((a,b)=>a+b,0);v[n-1]+=(n-s%n)%n}
+  if(t===3){m=R(3,18);const pool=shuf(Array.from({length:19},(_,i)=>i+2).filter(x=>x!==m)).slice(0,n-3);v=shuf([m,m,m,...pool])}
+  const s=[...v].sort((a,b)=>a-b),sum=v.reduce((a,b)=>a+b,0),mean=sum/n,mid=(n-1)/2,mxv=s[n-1];
+  const lab=i=>unit==='יום'&&n===5?`יום ${DAYS[i]}`:`${unit} ${i+1}`;
+  const chart=`<div class="chart" dir="rtl">${v.map((x,i)=>`<div class="br"><span>${lab(i)}</span><i style="width:${x/mxv*100}%"></i><b>${x}</b></div>`).join('')}</div>`;
+  const ask=['מה הממוצע?','מה החציון?','מה החציון?','מה השכיח?','מה הטווח (ההפרש בין הערך הגדול לקטן)?'][t];
+  const q=`${what}:${chart}${ask}`,sorted=`מסדרים מהקטן לגדול: ${M(s.join(', '))}.`;
+  if(t===0)return Q(q,mean,[s[mid|0],sum,Math.round(sum/(n-1)),mean+1],`סכום הערכים ${M(sum)}, ומחלקים במספר הערכים: ${M(`${sum} : ${n} = ${mean}`)}.`);
+  if(t===1)return Q(q,s[mid],[v[mid],Math.round(mean),s[mid+1],s[mid-1]],`${sorted} הערך האמצעי הוא ${M(s[mid])}. טעות נפוצה: לקחת את האמצעי בלי למיין.`);
+  if(t===2){const md=(s[2]+s[3])/2;return Q(q,md,[s[2],s[3],(v[2]+v[3])/2,Math.round(mean)],`${sorted} יש שני ערכים אמצעיים, ${M(s[2])} ו־${M(s[3])}, והחציון הוא הממוצע שלהם: ${M(D(md))}.`)}
+  if(t===3)return Q(q,m,[mxv,s[mid|0],3,s[0]],`השכיח הוא הערך שמופיע הכי הרבה פעמים: ${M(m)} מופיע ${M(3)} פעמים.`);
+  return Q(q,mxv-s[0],[mxv,mxv+s[0],n],`הגדול פחות הקטן: ${M(`${mxv} − ${s[0]} = ${mxv-s[0]}`)}.`)
+}
+
+const KINDS=[['רדיוס','רדיוס: קטע מהמרכז O לנקודה על המעגל.'],['קוטר','קוטר: קטע שעובר דרך המרכז ומחבר שתי נקודות על המעגל. אורכו פי 2 מהרדיוס.'],['מיתר','מיתר: קטע שמחבר שתי נקודות על המעגל ולא עובר דרך המרכז.'],['המעגל (ההיקף)','המעגל הוא הקו הסגור עצמו, ואורכו נקרא היקף.'],['העיגול (השטח)','העיגול הוא המעגל יחד עם כל השטח שבתוכו.']];
+function circ(k){
+  const a=R(0,359)*Math.PI/180,P=t=>[+(100+80*Math.cos(t)).toFixed(1),+(100+80*Math.sin(t)).toFixed(1)],ln=(p,q)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" class="hl"/>`;
+  const x=k===0?ln([100,100],P(a)):k===1?ln(P(a+Math.PI),P(a)):k===2?ln(P(a),P(a+R(50,130)*Math.PI/180)):'';
+  return `<svg class="cir" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="80" class="c${k===3?' hl':''}${k===4?' fl':''}"/>${x}<circle cx="100" cy="100" r="4" class="dot"/><text x="108" y="94">O</text></svg>`;
+}
+const CN=[
+  ['הקוטר של מעגל שווה ל…','פי 2 מהרדיוס',['חצי מהרדיוס','פי 3.14 מהרדיוס','לרדיוס'],'קוטר = 2 × רדיוס: הוא בנוי משני רדיוסים על קו ישר.'],
+  ['מהו המיתר הארוך ביותר במעגל?','הקוטר',['הרדיוס','ההיקף','אין מיתר ארוך ביותר'],'מיתר מחבר שתי נקודות על המעגל. הארוך ביותר עובר דרך המרכז, וזה הקוטר.'],
+  ['כמה רדיוסים אפשר לשרטט במעגל אחד?','אינסוף',['1','2','4'],'מכל נקודה על המעגל אפשר למתוח רדיוס למרכז, ויש אינסוף נקודות.'],
+  ['מה ההבדל בין מעגל לעיגול?','מעגל הוא הקו, ועיגול הוא הקו והשטח שבתוכו',['עיגול הוא הקו, ומעגל הוא השטח','אין הבדל','עיגול הוא חצי מעגל'],'למעגל מחשבים היקף (אורך הקו), ולעיגול מחשבים שטח.'],
+  ['π (פאי) הוא היחס בין…','היקף המעגל לקוטר שלו',['שטח העיגול לרדיוס','הקוטר לרדיוס','ההיקף לרדיוס'],'בכל מעגל, היקף : קוטר ≈ 3.14. לכן היקף = π × קוטר.'],
+  ['כל הנקודות על המעגל נמצאות…','באותו מרחק מהמרכז',['על הקוטר','במרחקים שונים מהמרכז','באותו מרחק מהקוטר'],'המרחק הקבוע הזה מהמרכז הוא הרדיוס.'],
+  ['איזו נוסחה מחשבת שטח עיגול?',M('π × r × r'),[M('2 × π × r'),M('π × d'),M('r × r')],'שטח = π × רדיוס × רדיוס. הנוסחאות 2 × π × r ו־π × d הן של ההיקף.'],
+  ['איזו נוסחה מחשבת היקף מעגל?',M('2 × π × r'),[M('π × r × r'),M('π × r'),M('2 × r')],'היקף = π × קוטר = 2 × π × רדיוס.']
+];
+function gCircle(){
+  const t=R(0,6),f=v=>+v.toFixed(2);
+  if(t===0){const k=R(0,4);return Q(`מה מסומן בצבע בשרטוט?${circ(k)}`,KINDS[k][0],KINDS.filter((_,i)=>i!==k).map(x=>x[0]),KINDS[k][1])}
+  if(t===1){const[q,a,ds,ex]=pick(CN);return Q(q,a,ds,ex)}
+  if(t===2){const r=R(2,40);return Math.random()<.5
+    ?Q(`רדיוס המעגל ${M(r)} ס״מ. מה אורך הקוטר בס״מ?`,2*r,[r/2,r,f(3.14*r)],`קוטר = 2 × רדיוס: ${M(`2 × ${r} = ${2*r}`)} ס״מ.`)
+    :Q(`קוטר המעגל ${M(2*r)} ס״מ. מה אורך הרדיוס בס״מ?`,r,[4*r,2*r,r+2],`רדיוס = חצי קוטר: ${M(`${2*r} : 2 = ${r}`)} ס״מ.`)}
+  if(t===3){const r=R(1,10),byD=Math.random()<.35,ans=f(3.14*r*r);
+    return Q(`${byD?`קוטר העיגול ${M(2*r)}`:`רדיוס העיגול ${M(r)}`} ס״מ. מה שטח העיגול בסמ״ר? (π = 3.14)`,ans,[f(6.28*r),f(3.14*r),f(3.14*4*r*r),r*r],
+      `${byD?`הרדיוס הוא חצי מהקוטר: ${M(r)}. `:''}שטח = π × r × r: ${M(`3.14 × ${r} × ${r} = ${D(ans)}`)} סמ״ר.`)}
+  if(t===4){const r=R(1,15),ans=f(6.28*r);
+    return Q(`רדיוס המעגל ${M(r)} ס״מ. מה היקף המעגל בס״מ? (π = 3.14)`,ans,[f(3.14*r*r),f(3.14*r),2*r],
+      `היקף = 2 × π × r: ${M(`2 × 3.14 × ${r} = ${D(ans)}`)} ס״מ.`)}
+  if(t===5){const d=R(2,20),C=f(3.14*d);
+    return Q(`היקף מעגל הוא ${M(D(C))} ס״מ. מה הקוטר בס״מ? (π = 3.14)`,d,[d/2,2*d,f(C/2)],`קוטר = היקף : π: ${M(`${D(C)} : 3.14 = ${d}`)} ס״מ.`)}
+  const r=R(2,10),A=f(3.14*r*r);
+  return Q(`שטח עיגול הוא ${M(D(A))} סמ״ר. מה הרדיוס בס״מ? (π = 3.14)`,r,[r*r,2*r,f(A/6.28)],
+    `${M(`${D(A)} : 3.14 = ${r*r}`)}, וזה ${M(`${r} × ${r}`)}, לכן הרדיוס ${M(r)} ס״מ.`)
+}
+//GEN-END
+
+const T=[
+  {id:'mult',n:'כפל מספרים',gl:'×',g:gMult},
+  {id:'div',n:'חילוק תלת בדו',gl:':',g:gDiv},
+  {id:'order',n:'סדר פעולות',gl:'( )',g:gOrder},
+  {id:'frac',n:'כפל וחילוק שברים',gl:'½',g:gFrac},
+  {id:'dec',n:'מספרים עשרוניים',gl:'0.5',g:gDec},
+  {id:'pct',n:'אחוזים',gl:'%',g:gPct},
+  {id:'data',n:'חקר נתונים',gl:'bars',g:gData},
+  {id:'circle',n:'מעגל ועיגול',gl:'circ',g:gCircle},
+  {id:'final',n:'אתגר הגמר',gl:'flag',g:null}
+];
+const KEY='math-quest-v1',$=id=>document.getElementById(id),sea=$('sea');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S={stars:{},best:{},at:0},P=null,view='map',lastWide=null,busy=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const SP='M0-11 3.2-3.5 11-3.4 4.8 1.6 7 9.5 0 4.8-7 9.5-4.8 1.6-11-3.4-3.2-3.5z';
+const starSvg=on=>`<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${SP}" fill="${on?'var(--pink)':'rgba(128,128,128,.3)'}"/></svg>`;
+const heart=on=>`<svg viewBox="0 0 24 22" aria-hidden="true"><path class="ht${on?'':' off'}" d="M12 21 2.5 11.5A5.5 5.5 0 0 1 12 3.8a5.5 5.5 0 0 1 9.5 7.7z"/></svg>`;
+
+function layout(){
+  const wide=(sea.clientWidth||800)>=620;
+  if(wide){const ys=[120,330,540],xs=[830,500,170];return{wide,W:1000,H:650,pts:T.map((_,i)=>{const r=Math.floor(i/3),c=i%3;return[r%2?xs[2-c]:xs[c],ys[r]]})}}
+  return{wide,W:500,H:T.length*150+60,pts:T.map((_,i)=>[i%2?160:340,100+i*150])}
+}
+const curve=p=>p.map((c,i)=>{if(!i)return`M${c[0]} ${c[1]}`;const a=p[i-2]||p[i-1],b=p[i-1],d=p[i+1]||c;
+  return`C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(d[0]-b[0])/6} ${c[1]-(d[1]-b[1])/6} ${c[0]} ${c[1]}`}).join('');
+const glyph=g=>g==='bars'?`<g class="gi"><rect x="-27" y="-4" width="14" height="20"/><rect x="-7" y="-26" width="14" height="42"/><rect x="13" y="-14" width="14" height="30"/></g>`
+  :g==='circ'?`<g class="gi" transform="translate(0 -4)"><circle class="rg" r="22" stroke-width="5"/><line x2="22" stroke-width="5"/><circle class="dt" r="4.5"/></g>`
+  :g==='flag'?`<g class="gi"><line x1="-8" y1="20" x2="-8" y2="-36" stroke-width="5"/><path class="pk" d="M-8-36 30-25-8-12z"/></g>`
+  :`<text class="gl" y="15">${g}</text>`;
+function island(t,i,[x,y]){
+  const s=S.stars[t.id]||0;
+  return `<g class="isl" tabindex="0" role="button" data-i="${i}" aria-label="${t.n}, ${s} כוכבים מתוך 3" transform="translate(${x} ${y})">
+    <ellipse class="sh" cx="8" cy="30" rx="112" ry="34"/>
+    <ellipse class="fo" cy="12" rx="110" ry="44"/>
+    <ellipse class="sd2" cy="11" rx="100" ry="38"/>
+    <ellipse class="sd" rx="100" ry="38"/>
+    ${glyph(t.gl)}
+    <text class="lb" y="72">${t.n}</text>
+    ${[0,1,2].map(k=>`<path transform="translate(${-26+k*26} 98)" class="st${k<s?' on':''}" d="${SP}"/>`).join('')}
+  </g>`}
+function moveBoat(i,L){const[x,y]=(L||layout()).pts[i];const b=$('boat');if(b)b.style.transform=`translate(${x+(i%2&&!(L||layout()).wide?-86:86)}px,${y-30}px)`}
+function draw(){
+  const L=layout();lastWide=L.wide;
+  sea.setAttribute('viewBox',`0 0 ${L.W} ${L.H}`);sea.style.aspectRatio=`${L.W}/${L.H}`;
+  const waves=Array.from({length:L.wide?16:12},(_,k)=>{const x=40+(k*373)%(L.W-80),y=40+(k*211)%(L.H-80);return`<path class="wv" d="M${x} ${y}q10-8 20 0t20 0"/>`}).join('');
+  sea.innerHTML=waves+`<path class="rt" d="${curve(L.pts)}"/>`+T.map((t,i)=>island(t,i,L.pts[i])).join('')+
+    `<g id="boat"><g class="bob"><path class="hull" d="M-30 0h60l-12 16h-36z"/><line class="mast" y2="-46"/><path class="sail" d="M3-44 30-6H3z"/><path class="sail2" d="M-3-38-24-6h21z"/></g></g>`;
+  moveBoat(S.at||0,L);
+  const tot=Object.values(S.stars).reduce((a,b)=>a+b,0);
+  $('tot').innerHTML=`${starSvg(true)}<span>${tot} מתוך ${T.length*3} כוכבים</span>`;
+}
+function show(v){['map','play','done'].forEach(x=>$(x).hidden=x!==v);view=v;if(v==='map')draw();scrollTo(0,0)}
+
+function go(i){
+  if(busy)return;busy=true;S.at=i;save();moveBoat(i);
+  setTimeout(()=>{busy=false;startRound(i)},calm?0:700);
+}
+function startRound(i){
+  const t=T[i],n=t.g?8:12,G=T.slice(0,8);let qs=[];
+  for(let k=0;k<n;k++){const src=t.g?t:G[k%8];qs.push({...src.g(),tp:t.g?'':src.n})}
+  if(!t.g)qs=shuf(qs);
+  P={i,qs,k:0,h:3,sc:0,st:0,ok:0,pick:null};show('play');renderQ();
+}
+function hud(){
+  $('ph').innerHTML=[0,1,2].map(k=>heart(k<P.h)).join('');$('ph').setAttribute('aria-label',`${P.h} לבבות`);
+  $('ps').textContent=P.sc;$('pk').hidden=P.st<2;$('pk').textContent=`רצף ${P.st}`;
+  $('pb').style.width=(P.k+(P.pick!=null?1:0))/P.qs.length*100+'%';
+}
+function renderQ(){
+  const q=P.qs[P.k];P.pick=null;
+  $('pt').textContent=T[P.i].n;
+  $('pn').textContent=`שאלה ${P.k+1} מתוך ${P.qs.length}`+(q.tp?` · ${q.tp}`:'');
+  $('pq').innerHTML=q.q;
+  $('po').innerHTML=q.ch.map((c,j)=>`<button class="op" data-j="${j}"><span class="kn">${j+1}</span><span>${c.h}</span></button>`).join('');
+  $('fb').hidden=true;hud();
+}
+function answer(j){
+  if(!P||P.pick!=null)return;
+  const q=P.qs[P.k],ok=q.ch[j].k===q.ans;P.pick=j;
+  [...$('po').children].forEach((b,m)=>{b.disabled=true;if(q.ch[m].k===q.ans)b.classList.add('good');else if(m===j)b.classList.add('bad')});
+  if(ok){P.ok++;P.st++;P.sc+=100+Math.min(100,(P.st-1)*25)}else{P.st=0;P.h--}
+  $('fbt').textContent=ok?pick(['מצוין!','בדיוק!','יפה מאוד!','נכון!']):'לא הפעם.';$('fbt').className=ok?'ok':'no';
+  $('fbx').innerHTML=q.ex;
+  $('next').textContent=P.h<=0||P.k+1>=P.qs.length?'לסיכום':'לשאלה הבאה';
+  $('fb').hidden=false;hud();$('next').focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
+}
+function next(){if(P.h<=0||P.k+1>=P.qs.length)finish();else{P.k++;renderQ();$('pq').scrollIntoView({block:'nearest'})}}
+function finish(){
+  const t=T[P.i],n=P.qs.length,r=P.ok/n,st=r>=.9?3:r>=.7?2:r>=.5?1:0,nb=P.sc>(S.best[t.id]||0);
+  S.stars[t.id]=Math.max(S.stars[t.id]||0,st);if(nb)S.best[t.id]=P.sc;save();
+  $('dt').textContent=st===3?'מושלם!':P.h<=0?'נגמרו הלבבות':st?'כל הכבוד!':'כמעט!';
+  $('ds').innerHTML=[0,1,2].map(k=>starSvg(k<st)).join('');
+  $('dl').textContent=`${P.ok} מתוך ${n} תשובות נכונות`;
+  $('dm').textContent=`ניקוד ${P.sc}`+(nb?' · שיא חדש לאי הזה':` · השיא שלך: ${S.best[t.id]}`)+(st<3?'. בסיבוב הבא השאלות יהיו אחרות.':'.');
+  show('done');$('again').focus({preventScroll:true});
+}
+
+sea.addEventListener('click',e=>{const g=e.target.closest('.isl');if(g)go(+g.dataset.i)});
+sea.addEventListener('keydown',e=>{const g=e.target.closest('.isl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(+g.dataset.i)}});
+$('po').addEventListener('click',e=>{const b=e.target.closest('.op');if(b)answer(+b.dataset.j)});
+$('next').addEventListener('click',next);
+$('back').addEventListener('click',()=>show('map'));
+$('tomap').addEventListener('click',()=>show('map'));
+$('again').addEventListener('click',()=>startRound(P.i));
+document.addEventListener('keydown',e=>{if(view==='play'&&P&&P.pick==null&&/^[1-4]$/.test(e.key)&&+e.key<=P.qs[P.k].ch.length)answer(+e.key-1)});
+const ro=new ResizeObserver(()=>{if(view==='map'&&((sea.clientWidth||800)>=620)!==lastWide)draw()});
+ro.observe(sea);
+
+function boot(d){
+  d=d||{};S=Object.assign({stars:{},best:{},at:0},load()||{},d.S||{});
+  if(d.P&&d.view==='play'){P=d.P;show('play');renderQ()}else show('map');
+}
+window.claude?.hot?.snapshot?.(()=>({S,P,view}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
