@@ -74,6 +74,7 @@
   .room-head p { color:#d9e2eb; margin-top:8px; line-height:1.45; }
   .puzzle-body { padding:clamp(17px,4vw,35px); }
   .step { color:#445b66; font-size:.92rem; font-weight:bold; }
+  .puzzle-version { color:#445b66; font-size:.88rem; }
   .prompt { margin:6px 0 14px; font-size:clamp(1.18rem,3vw,1.5rem); line-height:1.45; }
   .formula { display:table; direction:ltr; font:bold clamp(1.12rem,4vw,1.64rem) ui-monospace,monospace; background:#efdfbb; color:#202c39; padding:10px 13px; border-radius:7px; margin-bottom:16px; font-variant-numeric:tabular-nums; }
   .fraction-value { display:inline-flex; direction:ltr; align-items:center; gap:.21em; white-space:nowrap; vertical-align:middle; font-variant-numeric:tabular-nums; margin-inline:.08em; }
@@ -108,9 +109,14 @@
   .graph { max-width:460px; display:grid; gap:6px; padding:12px; border:1px solid #d2bd91; border-radius:8px; margin:0 0 14px; }
   .bar-row { display:grid; gap:8px; grid-template-columns:48px 1fr; align-items:center; }
   .bar { min-width:2.5em; background:#3e627c; color:white; border-radius:4px; text-align:center; padding:3px 0; font-variant-numeric:tabular-nums; }
-  .circle-diagram { width:124px; aspect-ratio:1; border:3px solid #426a7d; border-radius:50%; position:relative; margin:0 0 15px; background:#e4f3f4; }
+  .circle-diagram { width:124px; aspect-ratio:1; border:3px solid #426a7d; border-radius:50%; position:relative; overflow:hidden; margin:0 0 15px; background:#e4f3f4; }
   .circle-diagram::before { content:''; position:absolute; top:calc(50% - 1px); height:3px; inset-inline:0; background:#a64e26; }
   .circle-diagram::after { content:''; position:absolute; width:9px; height:9px; border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); background:#284c5d; }
+  .circle-diagram[data-mark="radius"]::before { left:50%; right:0; }
+  .circle-diagram[data-mark="chord"]::before { top:28%; }
+  .circle-diagram[data-mark="arc"] { border-top-color:#a64e26; }
+  .circle-diagram[data-mark="arc"]::before,.circle-diagram[data-mark="center"]::before { display:none; }
+  .circle-diagram[data-mark="center"]::after { background:#a64e26; width:13px; height:13px; }
   .result-key { width:65px; min-height:68px; display:grid; place-items:center; margin:6px 0 15px; color:#2e1d07; background:#ffcf71; border:3px double #805620; border-radius:10px; font:bold 2.5rem ui-monospace,monospace; }
   .result-copy { line-height:1.6; margin-bottom:16px; }
   .restart-link { color:var(--muted); background:none; border:0; padding:4px 0; text-decoration:underline; margin-top:7px; }
@@ -236,32 +242,151 @@
   </div>
 </dialog>
 <script id="game-model">
+function gearSum(first, factor, multiplier) {
+  const product = factor * multiplier;
+  return { title:'איזו תוצאה מפעילה את גלגל השיניים הראשון?', formula:`${first} + ${factor} × ${multiplier}`, answer:first + product,
+    hint:'חשבי את הכפל לפני החיבור.', explain:`${factor} כפול ${multiplier} שווה ${product}. מוסיפים ${first} ומקבלים ${first + product}.` };
+}
+
+function gearShare(wheels, tens, units) {
+  const answer = tens + units;
+  const teeth = wheels * answer;
+  return { title:`חלקי ${teeth} שיניים שווה בשווה בין ${wheels} גלגלים. כמה שיניים יהיו בכל גלגל?`, formula:`${teeth} ÷ ${wheels}`, answer,
+    hint:`${wheels} כפול ${tens} שווה ${wheels * tens}. כמה נשאר, וכמה פעמים ${wheels} נכנס בשארית?`,
+    explain:`אחרי חלוקה של ${tens} שיניים לכל גלגל נשארות ${wheels * units} שיניים, כלומר עוד ${units} שיניים לכל גלגל. בסך הכול יש ${answer} שיניים בכל גלגל.` };
+}
+
+function gearBrackets(first, second, divisor) {
+  const difference = first - second;
+  return { title:'פתרי את התרגיל שמכוון את גלגל השיניים האחרון.', formula:`(${first} − ${second}) ÷ ${divisor}`, answer:difference / divisor,
+    hint:'חשבי תחילה את מה שבסוגריים.', explain:`${first} פחות ${second} שווה ${difference}. מחלקים את ${difference} ב־${divisor} ומקבלים ${difference / divisor}.` };
+}
+
+function mixedProduct(mixed, multiplier, improper, product, simplified) {
+  const [numerator, denominator = 1] = simplified.split('/').map(Number);
+  return { title:'חשבי את הכמות לפי המתכון. אפשר לענות בשבר או במספר מעורב.', formula:`${mixed} × ${multiplier}`, answer:numerator / denominator,
+    hint:`המירי תחילה את ${mixed} לשבר מדומה.`, explain:`${mixed} שווה ${improper}. אחרי הכפל מתקבל ${product}, ששווה ל־${simplified}.` };
+}
+
+function fractionProduct(numerator, common, denominator, simplified) {
+  const [top, bottom] = simplified.split('/').map(Number);
+  return { title:'איזו כמות מתקבלת בכפל שתי המידות?', formula:`${numerator}/${common} × ${common}/${denominator}`, answer:top / bottom,
+    hint:`אפשר לצמצם את ה־${common} במונה עם ה־${common} במכנה.`,
+    explain:`אחרי הצמצום נשאר ${numerator}/${denominator}.` + (top === numerator && bottom === denominator ? '' : ` מצמצמים עוד ומקבלים ${simplified}.`) };
+}
+
+function decimalRemainder(amount, used) {
+  const answer = (amount - used).toFixed(2);
+  return { title:`במכל יש ${amount} ליטר. השתמשת ב־${used} ליטר. כמה ליטרים נשארו?`, formula:`${amount} − ${used}`, answer:Number(answer),
+    hint:`כתבי ${amount} בתור ${amount.toFixed(2)} ויישרי את הנקודות העשרוניות.`, explain:`${amount.toFixed(2)} פחות ${used} שווה ${answer} ליטר.` };
+}
+
+function discount(price, percent) {
+  const answer = price * percent / 100;
+  return { title:`מחיר גלגל שיניים הוא ${price} שקלים. יש עליו ${percent}% הנחה. כמה שקלים חוסכים?`, answer,
+    hint:`10% מ־${price} הם ${price / 10} שקלים. כמה פעמים 10% נכנסים ב־${percent}%?`,
+    explain:`מכפילים ${price / 10} שקלים ב־${percent / 10} ומקבלים הנחה של ${answer} שקלים.` };
+}
+
+function originalPrice(saved, parts) {
+  const percent = 100 / parts;
+  return { title:`סכום ההנחה על השמן הוא ${saved} שקלים, שהם ${percent}% מהמחיר המקורי. מה היה המחיר המקורי בשקלים?`, answer:saved * parts,
+    hint:`המחיר המקורי הוא 100%. כמה פעמים ${percent}% נכנסים ב־100%?`,
+    explain:`${percent}% הם חלק אחד מתוך ${parts} חלקים שווים. מכפילים ${saved} ב־${parts} ומקבלים ${saved * parts} שקלים.` };
+}
+
+function discountRate(before, after) {
+  const difference = before - after;
+  const answer = difference * 100 / before;
+  return { title:`מחיר הקפיץ ירד מ־${before} ל־${after} שקלים. בכמה אחוזים ירד המחיר?`, answer, percent:true,
+    hint:'חשבי את ההפרש, חלקי אותו במחיר המקורי והכפילי ב־100.',
+    explain:`ההפרש הוא ${difference} שקלים. מחלקים ${difference} ב־${before} ומכפילים ב־100 כדי לקבל ${answer}%.` };
+}
+
+const visitorCharts = [
+  [['ראשון',20],['שני',10],['שלישי',15]],
+  [['שני',12],['שלישי',21],['רביעי',15]],
+  [['שלישי',15],['רביעי',12],['חמישי',24]],
+  [['רביעי',12],['חמישי',18],['שישי',24]],
+  [['חמישי',21],['שישי',15],['שבת',27]]
+];
+
+function visitorsTotal(visitors) {
+  const counts = visitors.map(([, count]) => count);
+  const answer = counts.reduce((sum, count) => sum + count, 0);
+  return { title:'כמה מבקרים הגיעו למגדל בסך הכול בשלושת הימים?', visitors, answer,
+    hint:'חברי את מספר המבקרים משלוש העמודות.', explain:`${counts.join(' ועוד ')} שווה ${answer} מבקרים.` };
+}
+
+function visitorsPeak(visitors) {
+  const [day, count] = visitors.reduce((highest, next) => next[1] > highest[1] ? next : highest);
+  return { title:'באיזה יום הגיעו הכי הרבה מבקרים?', visitors, answer:day, options:visitors.map(([name]) => name),
+    hint:'חפשי את העמודה הארוכה ביותר.', explain:`ביום ${day} הגיעו ${count} מבקרים. זה המספר הגבוה ביותר בתרשים.` };
+}
+
+function visitorsAdded(visitors, dayIndex, added) {
+  const [day, count] = visitors[dayIndex];
+  const answer = count + added;
+  return { title:`אילו הגיעו ביום ${day} עוד ${added} מבקרים, כמה מבקרים היו מגיעים באותו יום?`, visitors, answer,
+    hint:`התחילי מהמספר שמופיע בשורה של יום ${day} והוסיפי ${added}.`, explain:`ביום ${day} הגיעו ${count} מבקרים. עם עוד ${added} היו מגיעים ${answer}.` };
+}
+
+function clockRadius(diameter) {
+  return { title:`קוטר לוח השעון הוא ${diameter} ס״מ. מה הרדיוס שלו בסנטימטרים?`, answer:diameter / 2,
+    hint:'הקוטר מורכב משני רדיוסים.', explain:`${diameter} חלקי 2 שווה ${diameter / 2} ס״מ.` };
+}
+
+function circleArea(radius) {
+  const square = radius ** 2;
+  const answer = Number((square * 3.14).toFixed(2));
+  return { title:`רדיוס עיגול הזהב הוא ${radius} ס״מ. מה שטחו בסמ״ר? השתמשי ב־3.14 במקום π.`, answer,
+    hint:'שטח עיגול שווה ל־π כפול הרדיוס בריבוע.', explain:`${radius} בריבוע שווה ${square}. מכפילים ${square} ב־3.14 ומקבלים ${answer} סמ״ר.` };
+}
+
 const rooms = [
   { name:'חדר גלגלי השיניים', topic:'מספרים טבעיים וסדר פעולות', color:'#ffcd76', story:'גלגלי השיניים יצאו מכיוון. כל פתרון מזיז אחד מהם למקומו.', digit:'8', puzzles:[
-    { title:'איזו תוצאה מפעילה את גלגל השיניים הראשון?', formula:'8 + 4 × 6', answer:32, hint:'חשבי את הכפל לפני החיבור.', explain:'4 כפול 6 שווה 24. מוסיפים 8 ומקבלים 32.' },
-    { title:'חלקי 576 שיניים שווה בשווה בין 24 גלגלים. כמה שיניים יהיו בכל גלגל?', formula:'576 ÷ 24', answer:24, hint:'24 כפול 20 שווה 480. כמה נשאר, וכמה פעמים 24 נכנס בשארית?', explain:'אחרי חלוקה של 20 שיניים לכל גלגל נשארות 96 שיניים. הן מספיקות לעוד 4 שיניים לכל גלגל, כך שבכל גלגל יש 24 שיניים.' },
-    { title:'פתרי את התרגיל שמכוון את גלגל השיניים האחרון.', formula:'(54 − 18) ÷ 2', answer:18, hint:'חשבי תחילה את מה שבסוגריים.', explain:'54 פחות 18 שווה 36. חצי מ־36 הוא 18.' }
+    [gearSum(8, 4, 6), gearSum(7, 5, 6), gearSum(9, 3, 8), gearSum(6, 7, 5), gearSum(12, 4, 7)],
+    [gearShare(24, 20, 4), gearShare(18, 30, 4), gearShare(16, 20, 8), gearShare(21, 30, 3), gearShare(32, 20, 6)],
+    [gearBrackets(54, 18, 2), gearBrackets(67, 25, 3), gearBrackets(99, 23, 4), gearBrackets(87, 27, 5), gearBrackets(100, 22, 6)]
   ]},
   { name:'מעבדת השיקויים', topic:'כפל וחילוק שברים ועשרוניים', color:'#a8dfbe', story:'ארבע מדידות מדויקות ימלאו את מכל הדלק של המגדל.', digit:'3', puzzles:[
-    { title:'חשבי את הכמות לפי המתכון. אפשר לענות בשבר או במספר מעורב.', formula:'2 1/2 × 4/3', answer:10/3, hint:'המירי את 2 1/2 לשבר שמכנהו 2 לפני הכפל.', explain:'2 1/2 שווה 5/2. כופלים ב־4/3 ומצמצמים את 20/6 ל־10/3, כלומר 3 1/3.' },
-    { title:'איזו כמות מתקבלת בכפל שתי המידות?', formula:'4/5 × 5/6', answer:2/3, hint:'אפשר לצמצם את ה־5 במונה עם ה־5 במכנה.', explain:'אחרי הצמצום נשאר 4/6. מצמצמים ב־2 ומקבלים 2/3.' },
-    { title:'כמה מנות של חצי כוס אפשר למזוג משלושת רבעי כוס? אפשר גם חלק ממנה.', formula:'3/4 ÷ 1/2', answer:1.5, hint:'בחילוק בשבר הופכים את השבר שמחלקים בו ואז כופלים.', explain:'כופלים 3/4 ב־2. התוצאה היא 6/4, כלומר מנה וחצי.' },
-    { title:'במכל יש 7.2 ליטר. השתמשת ב־1.85 ליטר. כמה ליטרים נשארו?', formula:'7.2 − 1.85', answer:5.35, hint:'כתבי 7.2 בתור 7.20 ויישרי את הנקודות העשרוניות.', explain:'7.20 פחות 1.85 שווה 5.35 ליטר.' }
+    [
+      { title:'חשבי את הכמות לפי המתכון. אפשר לענות בשבר או במספר מעורב.', formula:'2 1/2 × 4/3', answer:10/3, hint:'המירי את 2 1/2 לשבר שמכנהו 2 לפני הכפל.', explain:'2 1/2 שווה 5/2. כופלים ב־4/3 ומצמצמים את 20/6 ל־10/3, כלומר 3 1/3.' },
+      mixedProduct('1 1/3', '3/2', '4/3', '12/6', '2'),
+      mixedProduct('2 1/4', '2/3', '9/4', '18/12', '3/2'),
+      mixedProduct('1 3/4', '8/5', '7/4', '56/20', '14/5'),
+      mixedProduct('2 2/3', '3/5', '8/3', '24/15', '8/5')
+    ],
+    [fractionProduct(4, 5, 6, '2/3'), fractionProduct(3, 4, 7, '3/7'), fractionProduct(2, 3, 8, '1/4'), fractionProduct(5, 6, 7, '5/7'), fractionProduct(3, 8, 9, '1/3')],
+    [
+      { title:'כמה מנות של חצי כוס אפשר למזוג משלושת רבעי כוס? אפשר גם חלק ממנה.', formula:'3/4 ÷ 1/2', answer:1.5, hint:'בחילוק בשבר הופכים את השבר שמחלקים בו ואז כופלים.', explain:'כופלים 3/4 ב־2. התוצאה היא 6/4, כלומר מנה וחצי.' },
+      { title:'כמה מנות של שליש כוס אפשר למזוג משני שלישי כוס?', formula:'2/3 ÷ 1/3', answer:2, hint:'כמה פעמים נכנס שליש בשני שלישים?', explain:'כופלים 2/3 ב־3 ומקבלים 2 מנות.' },
+      { title:'כמה מנות של חמישית כוס אפשר למזוג מארבע חמישיות כוס?', formula:'4/5 ÷ 1/5', answer:4, hint:'כמה חמישיות יש בכמות של 4/5?', explain:'כופלים 4/5 ב־5 ומקבלים 4 מנות.' },
+      { title:'כמה מנות של 2/3 כוס אפשר למזוג מ־5/6 כוס? אפשר גם חלק ממנה.', formula:'5/6 ÷ 2/3', answer:5/4, hint:'השבר ההופכי של 2/3 הוא 3/2.', explain:'כופלים 5/6 ב־3/2 ומצמצמים את 15/12 ל־5/4, כלומר 1 1/4 מנות.' },
+      { title:'כמה מנות של רבע כוס אפשר למזוג מ־7/8 כוס? אפשר גם חלק ממנה.', formula:'7/8 ÷ 1/4', answer:7/2, hint:'השבר ההופכי של 1/4 הוא 4.', explain:'כופלים 7/8 ב־4 ומצמצמים את 28/8 ל־7/2, כלומר 3 1/2 מנות.' }
+    ],
+    [decimalRemainder(7.2, 1.85), decimalRemainder(6.4, 2.75), decimalRemainder(8.1, 3.46), decimalRemainder(9.5, 4.28), decimalRemainder(5.7, 2.93)]
   ]},
   { name:'חנות החלפים', topic:'אחוזים', color:'#fab69b', story:'המוכרת תשחרר את החלק החסר אחרי שתבדקי שלושה מחירים.', digit:'6', puzzles:[
-    { title:'מחיר גלגל שיניים הוא 60 שקלים. יש עליו 30% הנחה. כמה שקלים חוסכים?', answer:18, hint:'10% מ־60 הם 6 שקלים. 30% הם פי שלושה.', explain:'שלוש פעמים 6 שקלים הן 18 שקלים. זה סכום ההנחה.' },
-    { title:'סכום ההנחה על השמן הוא 15 שקלים, שהם 25% מהמחיר המקורי. מה היה המחיר המקורי בשקלים?', answer:60, hint:'25% הם רבע. ארבעה רבעים מרכיבים את המחיר המקורי.', explain:'אם רבע מהמחיר הוא 15 שקלים, המחיר המלא הוא 4 כפול 15, כלומר 60 שקלים.' },
-    { title:'מחיר הקפיץ ירד מ־80 ל־60 שקלים. בכמה אחוזים ירד המחיר?', answer:25, percent:true, hint:'חשבי את ההפרש וחלקי אותו במחיר המקורי.', explain:'ההפרש הוא 20 שקלים. 20 מתוך 80 הם רבע, כלומר 25%.' }
+    [discount(60, 30), discount(70, 20), discount(90, 40), discount(50, 60), discount(110, 30)],
+    [originalPrice(15, 4), originalPrice(14, 5), originalPrice(18, 4), originalPrice(9, 10), originalPrice(24, 2)],
+    [discountRate(80, 60), discountRate(90, 72), discountRate(60, 42), discountRate(120, 60), discountRate(150, 90)]
   ]},
   { name:'ארכיון המבקרים', topic:'חקר נתונים', color:'#a5d7f7', story:'מצאת את תרשים המבקרים שהשאיר שומר המגדל. הוא החביא בו את הרמז הבא.', digit:'2', puzzles:[
-    { title:'כמה מבקרים הגיעו למגדל בסך הכול בשלושת הימים?', visual:'graph', answer:45, hint:'חברי את מספר המבקרים משלוש העמודות.', explain:'20 ועוד 10 ועוד 15 שווה 45 מבקרים.' },
-    { title:'באיזה יום הגיעו הכי הרבה מבקרים?', visual:'graph', answer:'ראשון', options:['ראשון','שני','שלישי'], hint:'חפשי את העמודה הארוכה ביותר.', explain:'ביום ראשון הגיעו 20 מבקרים. זה המספר הגבוה ביותר בתרשים.' },
-    { title:'אילו הגיעו ביום השני 5 מבקרים נוספים, כמה מבקרים היו מגיעים באותו יום?', visual:'graph', answer:15, hint:'התחילי מהמספר שמופיע בשורה של יום שני והוסיפי 5.', explain:'ביום שני הגיעו 10 מבקרים. עם עוד 5 היו מגיעים 15.' }
+    visitorCharts.map(visitorsTotal),
+    visitorCharts.map(visitorsPeak),
+    [visitorsAdded(visitorCharts[0], 1, 5), visitorsAdded(visitorCharts[1], 2, 4), visitorsAdded(visitorCharts[2], 0, 3), visitorsAdded(visitorCharts[3], 2, 6), visitorsAdded(visitorCharts[4], 1, 7)]
   ]},
   { name:'סדנת לוח השעון', topic:'מעגל ועיגול', color:'#d3bdf2', story:'רק לוח שעון בגודל הנכון יתאים למגדל.', digit:'4', puzzles:[
-    { title:'איך קוראים לקו הכתום שמחבר שתי נקודות על המעגל ועובר דרך המרכז?', visual:'circle', options:['רדיוס','קוטר','קשת'], answer:'קוטר', hint:'רדיוס מגיע מהמרכז לשפת המעגל. הקו הכתום עובר מצד לצד.', explain:'לקטע שעובר דרך המרכז ומחבר שתי נקודות על המעגל קוראים קוטר.' },
-    { title:'קוטר לוח השעון הוא 14 ס״מ. מה הרדיוס שלו בסנטימטרים?', answer:7, hint:'הקוטר מורכב משני רדיוסים.', explain:'14 חלקי 2 שווה 7 ס״מ.' },
-    { title:'רדיוס עיגול הזהב הוא 3 ס״מ. מה שטחו בסמ״ר? השתמשי ב־3.14 במקום π.', answer:28.26, hint:'שטח עיגול שווה ל־π כפול הרדיוס בריבוע.', explain:'3 בריבוע שווה 9. מכפילים 9 ב־3.14 ומקבלים 28.26 סמ״ר.' }
+    [
+      { title:'איך קוראים לקו הכתום שמחבר שתי נקודות על המעגל ועובר דרך המרכז?', circle:'diameter', options:['רדיוס','קוטר','קשת'], answer:'קוטר', hint:'רדיוס מגיע מהמרכז לשפת המעגל. הקו הכתום עובר מצד לצד.', explain:'לקטע שעובר דרך המרכז ומחבר שתי נקודות על המעגל קוראים קוטר.' },
+      { title:'איך קוראים לקטע הכתום שמגיע מהמרכז לשפת המעגל?', circle:'radius', options:['מיתר','קוטר','רדיוס'], answer:'רדיוס', hint:'אורכו של הקטע הוא חצי מאורך הקוטר.', explain:'רדיוס הוא קטע שמחבר את מרכז המעגל לנקודה על המעגל.' },
+      { title:'איך קוראים לקטע הכתום שמחבר שתי נקודות על המעגל בלי לעבור דרך המרכז?', circle:'chord', options:['מיתר','רדיוס','קוטר'], answer:'מיתר', hint:'שני קצות הקטע נמצאים על המעגל, ואילו קצה אחד של הרדיוס נמצא במרכז.', explain:'מיתר הוא קטע המחבר שתי נקודות על המעגל. רק מיתר שעובר דרך המרכז הוא גם קוטר.' },
+      { title:'איך קוראים לחלק הכתום המסומן על שפת המעגל?', circle:'arc', options:['קוטר','מיתר','קשת'], answer:'קשת', hint:'הסימון עוקב אחרי המעגל ומתעקל יחד איתו.', explain:'קשת היא חלק מקו המעגל בין שתי נקודות שעליו.' },
+      { title:'מה מסמנת הנקודה הכתומה בתרשים?', circle:'center', options:['נקודה על המעגל','מרכז המעגל','קצה הקוטר'], answer:'מרכז המעגל', hint:'כל נקודה על שפת המעגל נמצאת באותו מרחק מהנקודה הכתומה.', explain:'הנקודה שנמצאת במרחק שווה מכל הנקודות על המעגל היא מרכז המעגל.' }
+    ],
+    [clockRadius(14), clockRadius(18), clockRadius(22), clockRadius(12), clockRadius(26)],
+    [circleArea(3), circleArea(2), circleArea(4), circleArea(5), circleArea(6)]
   ]}
 ];
 
@@ -301,9 +426,11 @@ function scratchFractionPreview(text) {
 const node = id => document.getElementById(id);
 let roomIndex = 0;
 let puzzleIndex = 0;
+let variantIndex = 0;
 let completed = 0;
 let hintsUsed = 0;
 let wrongAnswers = 0;
+const revealedVariants = new Set();
 
 const scratch = {
   trigger: null,
@@ -604,7 +731,8 @@ function drawRoom(tone) {
 }
 
 function openGame() {
-  roomIndex = puzzleIndex = completed = hintsUsed = wrongAnswers = 0;
+  roomIndex = puzzleIndex = variantIndex = completed = hintsUsed = wrongAnswers = 0;
+  revealedVariants.clear();
   scratch.strokes = [];
   scratch.pointer = null;
   scratchText.value = '';
@@ -641,27 +769,42 @@ function panel(title, topic, story, content, accent, step = '') {
   node('room-title').focus();
 }
 
-function graphic(type) {
-  if (type === 'circle') return '<div class="circle-diagram" role="img" aria-label="מעגל עם קטע כתום העובר דרך נקודת המרכז"></div>';
-  if (type !== 'graph') return '';
-  const days = [['ראשון',20],['שני',10],['שלישי',15]];
-  return '<div class="graph" role="group" aria-label="מספר המבקרים במגדל לפי ימים">' + days.map(([day, value]) => `<div class="bar-row"><span>${day}</span><span class="bar" style="width:${value * 5}%">${value}</span></div>`).join('') + '</div>';
+function graphic({ circle, visitors }) {
+  if (circle) {
+    const descriptions = {
+      diameter:'מעגל עם קטע כתום העובר מצד לצד דרך נקודת המרכז',
+      radius:'מעגל עם קטע כתום המחבר את נקודת המרכז לשפת המעגל',
+      chord:'מעגל עם קטע כתום המחבר שתי נקודות על שפתו ועובר מעל המרכז',
+      arc:'מעגל שחלק מקו שפתו מסומן בכתום',
+      center:'מעגל עם נקודה כתומה במרחק שווה מכל הנקודות על שפתו'
+    };
+    return `<div class="circle-diagram" data-mark="${circle}" role="img" aria-label="${descriptions[circle]}"></div>`;
+  }
+  if (!visitors) return '';
+  const max = Math.max(...visitors.map(([, value]) => value));
+  return '<div class="graph" role="group" aria-label="מספר המבקרים במגדל לפי ימים">' + visitors.map(([day, value]) => `<div class="bar-row"><span>${day}</span><span class="bar" style="width:${value / max * 100}%">${value}</span></div>`).join('') + '</div>';
 }
 
 function showPuzzle() {
   const room = rooms[roomIndex];
-  const puzzle = room.puzzles[puzzleIndex];
+  const content = '<p id="puzzle-version" class="puzzle-version" role="status"></p><div id="exercise"></div>';
+  panel(room.name, room.topic, room.story, content, room.color, `מנעול ${puzzleIndex + 1} מתוך ${room.puzzles.length}`);
+  showExercise(room);
+}
+
+function showExercise(room) {
+  const variants = room.puzzles[puzzleIndex];
+  const puzzle = variants[variantIndex];
   const fractional = puzzle.formula?.includes('/');
   const formula = puzzle.formula ? `<div class="formula" dir="ltr">${renderFractions(puzzle.formula)}</div>` : '';
   const model = fractional ? fractionModel(puzzle.formula) : '';
   const choices = puzzle.options ? `<div class="choices" role="group" aria-label="אפשרויות תשובה">${puzzle.options.map(option => `<button class="choice" type="button" aria-pressed="false">${option}</button>`).join('')}</div>` : '';
   const format = fractional ? '<p id="fraction-input-help" class="answer-format">בהקלדה, כתבי למשל <bdi dir="ltr"><code>3/4</code></bdi> או <bdi dir="ltr"><code>2 1/3</code></bdi>.</p>' : '';
   const answer = puzzle.options ? '' : `<label class="answer-label" for="answer">התשובה שלך</label><div class="answer-row"><input id="answer" type="text" inputmode="${fractional ? 'text' : 'decimal'}" autocomplete="off" maxlength="24"${fractional ? ' aria-describedby="fraction-input-help"' : ''}></div>${format}`;
-  const body = `<h2 class="prompt">${renderFractions(puzzle.title)}</h2>${formula}${model}${graphic(puzzle.visual)}<form id="puzzle-form">${choices}${answer}<div id="feedback" class="feedback" role="status"></div><p id="hint" class="hint" hidden>${renderFractions(puzzle.hint)}</p><div class="action-row"><button class="primary" id="check" type="submit">בדקי תשובה</button><button class="secondary" id="hint-button" type="button" aria-controls="hint" aria-expanded="false">רמז</button><button class="primary" id="next" type="button" hidden>המשיכי</button></div></form>`;
-  panel(room.name, room.topic, room.story, body, room.color, `מנעול ${puzzleIndex + 1} מתוך ${room.puzzles.length}`);
+  node('puzzle-version').textContent = `גרסה ${variantIndex + 1} מתוך ${variants.length}`;
+  node('exercise').innerHTML = `<h2 class="prompt">${renderFractions(puzzle.title)}</h2>${formula}${model}${graphic(puzzle)}<form id="puzzle-form">${choices}${answer}<div id="feedback" class="feedback" role="status"></div><p id="hint" class="hint" hidden>${renderFractions(puzzle.hint)}</p><div class="action-row"><button class="primary" id="check" type="submit">בדקי תשובה</button><button class="secondary" id="hint-button" type="button" aria-controls="hint" aria-expanded="false">רמז</button><button class="secondary" id="refresh-puzzle" type="button">תרגיל אחר</button><button class="primary" id="next" type="button" hidden>המשיכי</button></div></form>`;
 
   let selected = '';
-  let revealed = false;
   const options = node('puzzle-form').querySelectorAll('.choice');
   for (const button of options) {
     button.onclick = () => {
@@ -672,7 +815,15 @@ function showPuzzle() {
   node('hint-button').onclick = () => {
     node('hint').hidden = !node('hint').hidden;
     node('hint-button').setAttribute('aria-expanded', String(!node('hint').hidden));
-    if (!revealed) { hintsUsed++; revealed = true; }
+    if (!revealedVariants.has(variantIndex)) {
+      revealedVariants.add(variantIndex);
+      hintsUsed++;
+    }
+  };
+  node('refresh-puzzle').onclick = () => {
+    variantIndex = (variantIndex + 1) % variants.length;
+    showExercise(room);
+    node('refresh-puzzle').focus();
   };
   node('puzzle-form').onsubmit = event => {
     event.preventDefault();
@@ -695,12 +846,14 @@ function showPuzzle() {
     feedback.innerHTML = 'המנעול נפתח! ' + renderFractions(puzzle.explain);
     if (node('answer')) node('answer').readOnly = true;
     for (const option of options) option.disabled = true;
-    node('check').hidden = node('hint-button').hidden = node('hint').hidden = true;
+    node('check').hidden = node('hint-button').hidden = node('hint').hidden = node('refresh-puzzle').hidden = true;
     node('next').hidden = false;
     node('next').focus();
   };
   node('next').onclick = () => {
     puzzleIndex++;
+    variantIndex = 0;
+    revealedVariants.clear();
     if (puzzleIndex === room.puzzles.length) showRoomReward(room);
     else showPuzzle();
   };

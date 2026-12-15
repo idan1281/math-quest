@@ -109,6 +109,10 @@ canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
 .quest-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .crumb { color: #28523b; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
 .quest-count { font-size: .95rem; color: var(--muted); font-weight: 700; margin-inline-start: auto; }
+.question-switch { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; }
+.question-switch .secondary { background: #eee6c6; }
+.question-switch .secondary:hover { background: #e7d7a5; }
+.question-version { color: var(--muted); font-size: .9rem; font-weight: 700; }
 .quest h2 { font-size: clamp(30px, 5vw, 47px); line-height: 1.08; margin-block: 12px 8px; }
 .story { color: #475643; line-height: 1.55; }
 .challenge { padding: 6px 9px; display: inline-block; width: fit-content; background: #f5deb0; border-radius: 4px; font-weight: 700; }
@@ -264,6 +268,10 @@ dialog::backdrop { background: #142c24aa; }
     </div>
     <h2 id="quest-title" tabindex="-1"></h2>
     <p class="story" id="story"></p>
+    <div id="question-switch" class="question-switch">
+      <button class="secondary" id="another-question" type="button" aria-controls="problem">תרגיל אחר</button>
+      <p class="question-version" id="question-version" aria-live="polite"></p>
+    </div>
     <p class="problem" id="problem" tabindex="-1"></p>
     <div id="illustration"></div>
     <form id="answer-form" class="answer" novalidate>
@@ -349,7 +357,7 @@ dialog::backdrop { background: #142c24aa; }
 <script id="solution-model">
 const solutionSteps = {
   bridge: [
-    [['28 נכנס ב־72 פעמיים. כתבי 2 במנה.', '72 ÷ 28 → 2'], ['הפחיתי 56 מ־72. נשארו 16.', '72 − 56 = 16'], ['הורידי את ה־8 ליד ה־16. עכשיו יש 168.', '16 | 8 → 168'], ['28 נכנס ב־168 שש פעמים. המנה היא 26 ואין שארית.', '168 − 168 = 0']],
+    longDivisionStages(728, 28),
     [['פותרים קודם את הסוגריים.', '84 − 6 × 11'], ['מחשבים את המכפלה.', '84 − 66'], ['מחסרים.', '84 − 66 = 18']],
     [['סופרים את האבנים בארגזים.', '7 × 46 = 322'], ['מוסיפים את האבנים שבתפזורת.', '322 + 38 = 360'], ['מורידים את האבנים שבהן השתמשו.', '360 − 125 = 235']],
     [['מחשבים את החילוק שבסוגריים.', '936 ÷ 24 = 39'], ['כופלים את המנה ב־3.', '39 × 3 = 117'], ['מחסרים 17.', '117 − 17 = 100']]
@@ -404,6 +412,21 @@ function divisionSteps(dividend, divisor) {
   });
   return steps;
 }
+
+function longDivisionStages(dividend, divisor) {
+  const [lead, , units] = String(dividend).split('');
+  const [first, second] = divisionSteps(dividend, divisor);
+  return [
+    [`${lead} קטן מ־${divisor}, לכן מתחילים משתי הספרות הראשונות: ${first.partial}.`, `${lead} < ${divisor}`],
+    [`${divisor} נכנס ב־${first.partial} ${first.digit} פעמים. כותבים ${first.digit} בספרת העשרות של המנה.`, `${first.partial} ÷ ${divisor} → ${first.digit}`],
+    [`כופלים את ${first.digit} ב־${divisor}. כותבים את המכפלה ${first.multiple} מתחת ל־${first.partial}.`, `${first.digit} × ${divisor} = ${first.multiple}`],
+    [`מחסרים את ${first.multiple} מ־${first.partial}. נשאר ${first.remainder}.`, `${first.partial} − ${first.multiple} = ${first.remainder}`],
+    [`מורידים את הספרה ${units} לצד ${first.remainder}, ומקבלים ${second.partial}.`, `${first.remainder} | ${units} → ${second.partial}`],
+    [`${divisor} נכנס ב־${second.partial} ${second.digit} פעמים. כותבים ${second.digit} בספרת היחידות של המנה.`, `${second.partial} ÷ ${divisor} → ${second.digit}`],
+    [`כופלים את ${second.digit} ב־${divisor}. כותבים את המכפלה ${second.multiple} מתחת ל־${second.partial}.`, `${second.digit} × ${divisor} = ${second.multiple}`],
+    [`מחסרים. המנה היא ${first.digit}${second.digit}, והשארית היא ${second.remainder}.`, `${second.partial} − ${second.multiple} = ${second.remainder}`]
+  ];
+}
 </script>
 <script>
 const math = text => '<bdi dir="ltr">' + text + '</bdi>';
@@ -421,8 +444,8 @@ const regions = [
     questions: [
       {
         prompt: 'חלקי 728 אבנים שווה בשווה בין 28 קשתות. כמה אבנים יהיו בכל קשת?',
-        answer: 26, hint: 'בחילוק ארוך התחילי משתי הספרות השמאליות: כמה פעמים 28 נכנס ב־72?',
-        explain: '28 נכנס ב־72 פעמיים. נשאר 16, ומורידים את ה־8 כדי לקבל 168. 28 נכנס ב־168 שש פעמים, ולכן המנה היא 26.'
+        answer: 26, division: [728, 28], hint: 'בחילוק ארוך התחילי משתי הספרות השמאליות: כמה פעמים 28 נכנס ב־72?',
+        explain: '28 נכנס ב־72 פעמיים. מכפילים ' + math('2 × 28 = 56') + ' ומחסרים ' + math('72 − 56 = 16') + '. מורידים את ה־8 ומקבלים 168. 28 נכנס ב־168 שש פעמים. מכפילים ' + math('6 × 28 = 168') + ' ומחסרים ' + math('168 − 168 = 0') + '. המנה היא 26 ללא שארית.'
       },
       {
         prompt: 'חשבי לפי סדר הפעולות ' + math('84 − 6 × (9 + 2)'),
@@ -601,6 +624,326 @@ const boss = {
   ]
 };
 
+const equation = text => math(mathLayout(text));
+const fractionText = (top, bottom) => {
+  const divisor = gcd(top, bottom);
+  return bottom === divisor ? String(top / divisor) : `${top / divisor}/${bottom / divisor}`;
+};
+const decimal = (value, places = 2) => Number(value.toFixed(places));
+
+function gcd(a, b) {
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
+function variant(prompt, answer, hint, steps, details = {}) {
+  const explain = steps.map(([caption, formula]) =>
+    caption + (formula ? ' ' + equation(formula) + '.' : '')
+  ).join(' ');
+  return { prompt, answer, hint, steps, explain, ...details };
+}
+
+function bridgeDivision(stones, arches) {
+  const [first] = divisionSteps(stones, arches);
+  const answer = stones / arches;
+  return variant(`חלקי ${stones} אבנים שווה בשווה בין ${arches} קשתות. כמה אבנים יהיו בכל קשת?`, answer,
+    `בחילוק ארוך, התחילי בשתי הספרות השמאליות. כמה פעמים ${arches} נכנס ב־${first.partial}?`,
+    longDivisionStages(stones, arches), { division: [stones, arches] });
+}
+
+function bridgeOrder(total, multiplier, left, right) {
+  const sum = left + right;
+  const product = multiplier * sum;
+  return variant('חשבי לפי סדר הפעולות ' + equation(`${total} − ${multiplier} × (${left} + ${right})`),
+    total - product, 'התחילי בסוגריים, המשיכי בכפל וסיימי בחיסור.', [
+      ['מחברים בתוך הסוגריים.', `${left} + ${right} = ${sum}`],
+      ['מחשבים את המכפלה.', `${multiplier} × ${sum} = ${product}`],
+      ['מחסרים את המכפלה.', `${total} − ${product} = ${total - product}`]
+    ]);
+}
+
+function bridgeDelivery(crateCount, stonesPerCrate, extra, used) {
+  const packed = crateCount * stonesPerCrate;
+  const total = packed + extra;
+  return variant(`הביאו ${crateCount} ארגזים של ${stonesPerCrate} אבנים ועוד ${extra} אבנים בתפזורת. השתמשו ב־${used} אבנים. כמה אבנים נשארו?`,
+    total - used, 'חשבי תחילה כמה אבנים היו בארגזים. הוסיפי את האבנים שבתפזורת ואז החסירי את אלו שבהן השתמשו.', [
+      ['מחשבים כמה אבנים היו בארגזים.', `${crateCount} × ${stonesPerCrate} = ${packed}`],
+      ['מוסיפים את האבנים שהובאו בתפזורת.', `${packed} + ${extra} = ${total}`],
+      ['מחסרים את האבנים שבהן השתמשו.', `${total} − ${used} = ${total - used}`]
+    ]);
+}
+
+function bridgeChallenge(dividend, divisor, multiplier, removed) {
+  const quotient = dividend / divisor;
+  const product = quotient * multiplier;
+  return variant('חשבי ' + equation(`(${dividend} ÷ ${divisor}) × ${multiplier} − ${removed}`),
+    product - removed, `התחילי בחילוק. תוכלי לבדוק את המנה בכפל ב־${divisor}.`, [
+      ['מחשבים את החילוק שבסוגריים.', `${dividend} ÷ ${divisor} = ${quotient}`],
+      ['כופלים את המנה.', `${quotient} × ${multiplier} = ${product}`],
+      ['מחשבים את ההפרש.', `${product} − ${removed} = ${product - removed}`]
+    ]);
+}
+
+function forestProduct(a, b, c, d) {
+  const product = `${a * c}/${b * d}`;
+  return variant('חשבי ' + equation(`${a}/${b} × ${c}/${d}`), a * c / (b * d),
+    'כפלי מונה במונה ומכנה במכנה. בדקי אם אפשר לצמצם את התוצאה.', [
+      ['כופלים את המונים ואת המכנים.', `${a}/${b} × ${c}/${d} = ${product}`],
+      ['מצמצמים את המונה ואת המכנה באותו מספר.', `${product} = ${fractionText(a * c, b * d)}`]
+    ], { fraction: true });
+}
+
+function mixedOperation(whole, a, b, other, c, d, divide = false) {
+  const sign = divide ? '÷' : '×';
+  const left = `${whole} ${a}/${b}`;
+  const right = `${other ? other + ' ' : ''}${c}/${d}`;
+  const topLeft = whole * b + a;
+  const topRight = other * d + c;
+  const top = topLeft * (divide ? d : topRight);
+  const bottom = b * (divide ? topRight : d);
+  const product = `${topLeft}/${b} × ${divide ? `${d}/${topRight}` : `${topRight}/${d}`}`;
+  return variant('חשבי ' + equation(`${left} ${sign} ${right}`), top / bottom,
+    divide ? 'המירי את המספר המעורב לשבר. בחילוק בשבר כופלים בשבר ההופכי.'
+      : 'המירי כל מספר מעורב לשבר. כפלי את השברים וצמצמי.', [
+      ['ממירים את המספרים המעורבים לשברים.', other ? `${left} = ${topLeft}/${b}   |   ${right} = ${topRight}/${d}` : `${left} = ${topLeft}/${b}`],
+      [divide ? 'כופלים בשבר ההופכי ומצמצמים.' : 'כופלים ומצמצמים.', `${product} = ${top}/${bottom} = ${fractionText(top, bottom)}`]
+    ], { fraction: true });
+}
+
+function forestDivision(a, b, c, d) {
+  const answer = a * d / (b * c);
+  return variant(`יש ${equation(`${a}/${b}`)} ליטר שיקוי. בכל בקבוק נכנס ${equation(`${c}/${d}`)} ליטר. כמה בקבוקים אפשר למלא?`,
+    answer, 'חלקי את הכמות הכוללת בכמות לבקבוק. במקום לחלק בשבר, אפשר לכפול בשבר ההופכי.', [
+      ['כותבים חילוק של הכמות הכוללת בכמות לבקבוק.', `${a}/${b} ÷ ${c}/${d}`],
+      ['כופלים בשבר ההופכי ומקבלים את מספר הבקבוקים.', `${a}/${b} × ${d}/${c} = ${answer}`]
+    ]);
+}
+
+function forestChallenge(whole, a, b, c, d) {
+  return mixedOperation(whole, a, b, 0, c, d, true);
+}
+
+function riverCargo(start, loaded, unloaded) {
+  const total = decimal(start + loaded);
+  const answer = decimal(total - unloaded);
+  return variant(`על הסירה היו ${start} ק״ג מזון. הוסיפו ${loaded} ק״ג ופרקו ${unloaded} ק״ג. כמה ק״ג נשארו?`,
+    answer, 'יישרי את הנקודות העשרוניות. הוסיפי אפס בסוף המספר לפי הצורך.', [
+      ['יישרי את הנקודות העשרוניות וחברי את הכמויות.', `${start.toFixed(2)} + ${loaded.toFixed(2)} = ${total.toFixed(2)}`],
+      ['הפחיתי את הכמות שנפרקה.', `${total.toFixed(2)} − ${unloaded.toFixed(2)} = ${answer.toFixed(2)}`]
+    ]);
+}
+
+function riverProduct(cells, hundredths) {
+  const total = cells * hundredths;
+  const answer = total / 100;
+  return variant(`בכל אחד מ־${cells} תאים מניחים ${hundredths / 100} ק״ג תפוחים. כמה ק״ג יש בכל התאים יחד?`,
+    answer, 'כתבי את משקל התפוחים בכל תא במספר מאיות. כפלי במספר התאים.', [
+      ['כופלים את מספר המאיות בתא במספר התאים.', `${hundredths} × ${cells} = ${total}`],
+      ['כותבים את המאיות כמספר עשרוני.', `${total}/100 = ${answer.toFixed(2)}`]
+    ]);
+}
+
+function riverDivision(available, perJug) {
+  const answer = available / perJug;
+  return variant(`יש ${available / 10} ליטרים של מיץ. כל כד מכיל ${perJug / 10} ליטר. כמה כדים אפשר למלא?`,
+    answer, 'המירי את שני המספרים למספר עשיריות ואז חלקי.', [
+      ['מבטאים את הכמויות בעשיריות.', `${available / 10} = ${available}/10   |   ${perJug / 10} = ${perJug}/10`],
+      ['מחלקים את העשיריות בסירה בעשיריות לכד.', `${available} ÷ ${perJug} = ${answer}`]
+    ]);
+}
+
+function riverDistance(laps, length, traveled) {
+  const total = decimal(laps * length);
+  const answer = decimal(total - traveled);
+  return variant(`הסירה יוצאת ל־${laps} סיבובים של ${length} ק״מ. היא כבר עברה ${traveled} ק״מ. כמה ק״מ עוד נותרו?`,
+    answer, 'מצאי את אורך כל הסיבובים יחד. אחר כך החסירי את המרחק שהסירה עברה.', [
+      ['מחשבים את המרחק הכולל.', `${laps} × ${length} = ${total.toFixed(2)}`],
+      ['מחסרים את המרחק שכבר עברה הסירה.', `${total.toFixed(2)} − ${traveled.toFixed(2)} = ${answer.toFixed(2)}`]
+    ]);
+}
+
+function marketPart(total, percent) {
+  const answer = total * percent / 100;
+  return variant(`בשוק יש ${total} לחמניות. ${percent}% מהן הוקצו למשמר הטירה. כמה לחמניות הוקצו?`,
+    answer, `חלקי את הכמות ב־100 כדי למצוא 1%. כפלי את התוצאה ב־${percent}.`, [
+      ['מוצאים אחוז אחד מהכמות.', `${total} ÷ 100 = ${total / 100}`],
+      ['כופלים לפי מספר האחוזים.', `${total / 100} × ${percent} = ${answer}`]
+    ], { strip: percent });
+}
+
+function marketWhole(part, percent) {
+  const one = part / percent;
+  const answer = one * 100;
+  return variant(`${part} מטבעות הם ${percent}% מתקציב הדוכן. כמה מטבעות יש בתקציב המלא?`,
+    answer, 'מצאי תחילה כמה מטבעות הם אחוז אחד. בתקציב המלא יש מאה אחוזים.', [
+      ['מחשבים את הערך של 1%.', `${part} ÷ ${percent} = ${one}`],
+      ['מוצאים כמה מטבעות יש ב־100%.', `${one} × 100 = ${answer}`]
+    ], { strip: percent });
+}
+
+function marketChange(before, after) {
+  const rising = before < after;
+  const direction = rising ? 'עלה' : 'ירד';
+  const change = Math.abs(after - before);
+  const answer = change * 100 / before;
+  return variant(`מחיר ${rising ? 'עששית' : 'אוכף'} ${direction} מ־${before} ל־${after} מטבעות. בכמה אחוזים הוא ${direction}?`,
+    answer, 'חשבי את ההפרש במחיר. השווי אותו למחיר המקורי כדי למצוא את שיעור השינוי.', [
+      ['מוצאים בכמה מטבעות המחיר השתנה.', `${Math.max(before, after)} − ${Math.min(before, after)} = ${change}`],
+      ['מחלקים את ההפרש במחיר המקורי וממירים לאחוזים.', `${change}/${before} = ${answer / 100} = ${answer}%`]
+    ], { percent: true, strip: answer });
+}
+
+function lanternChart(values) {
+  const max = Math.ceil(Math.max(...values) / 4) * 4;
+  return { ...chart, values, max };
+}
+
+function observatoryDifference(values, high, low) {
+  const answer = values[high] - values[low];
+  return variant(`כמה פנסים יותר נאספו ביום ${chart.names[high]} מאשר ביום ${chart.names[low]}?`, answer,
+    'קראי את גובה שתי העמודות של הימים שבשאלה. החסירי את הערך הנמוך מהערך הגבוה.', [
+      ['קוראים את הערכים של הימים המסומנים.', `${values[high]}   |   ${values[low]}`],
+      ['מחסרים כדי למצוא את ההפרש.', `${values[high]} − ${values[low]} = ${answer}`]
+    ], { chart: lanternChart(values), chartFocus: [high, low] });
+}
+
+function observatoryTotal(values, mean) {
+  const sum = values.reduce((a, b) => a + b, 0);
+  const answer = mean ? sum / values.length : sum;
+  const addition = values.join(' + ');
+  const steps = mean ? [['מחברים את מספרי הפנסים.', `${addition} = ${sum}`],
+    ['מחלקים את הסכום במספר הימים.', `${sum} ÷ ${values.length} = ${answer}`]]
+    : [['קוראים את הערך של כל עמודה.', addition], ['מחברים את כל הערכים.', `${addition} = ${answer}`]];
+  return variant(mean ? 'מה היה ממוצע הפנסים שנאספו ביום לפי התרשים?' : 'כמה פנסים נאספו בסך הכול בימים שמופיעים בתרשים?',
+    answer, mean ? 'חברי את הכמויות מכל הימים. חלקי את הסכום במספר הימים.' : 'חברי את ארבע הכמויות שמופיעות בעמודות.',
+    steps, { chart: lanternChart(values) });
+}
+
+function observatoryPercent(values, day) {
+  const sum = values.reduce((a, b) => a + b, 0);
+  const answer = values[day] * 100 / sum;
+  return variant(`איזה אחוז מכל הפנסים נאסף ביום ${chart.names[day]}?`, answer,
+    'חברי את הפנסים בכל הימים. חלקי את כמות הפנסים ביום המבוקש בסכום הכולל.', [
+      ['מחשבים את סך הפנסים בתרשים.', `${values.join(' + ')} = ${sum}`],
+      ['משווים את מספר הפנסים בעמודה המסומנת לסכום וממירים לאחוזים.', `${values[day]}/${sum} = ${answer / 100} = ${answer}%`]
+    ], { chart: lanternChart(values), chartFocus: [day], percent: true });
+}
+
+function circleName(diagram, answer, aliases, prompt, hint, description) {
+  return variant(prompt, answer, hint, [[description, ''], [`לסימון הזה קוראים ${answer}.`, '']],
+    { diagram, aliases });
+}
+
+function lakeRadius(diameter) {
+  const answer = diameter / 2;
+  return variant(`קוטרו של משטח עגול הוא ${diameter} מטרים. מה אורכו של הרדיוס, במטרים?`,
+    answer, 'הרדיוס עובר מהמרכז לשפה. הקוטר ארוך ממנו פי שניים.', [
+      ['קוטר אחד מורכב משני רדיוסים שווים.', `${diameter}`],
+      ['מחלקים את הקוטר בשניים ומקבלים רדיוס במטרים.', `${diameter} ÷ 2 = ${answer}`]
+    ], { diagram: 'diameter', workedDiagrams: ['diameter', 'radius'] });
+}
+
+function circleArea(size, isDiameter, object) {
+  const radius = isDiameter ? size / 2 : size;
+  const square = radius * radius;
+  const answer = decimal(3.14 * square);
+  const steps = [];
+  if (isDiameter) steps.push(['מוצאים את הרדיוס על ידי חלוקת הקוטר בשניים.', `${size} ÷ 2 = ${radius}`]);
+  steps.push(['כופלים את הרדיוס בעצמו.', `${radius} × ${radius} = ${square}`],
+    ['כופלים ב־3.14 כדי לקבל את השטח במטרים רבועים.', `3.14 × ${square} = ${answer}`]);
+  return variant(`${isDiameter ? 'קוטר' : 'רדיוס'} ${object} הוא ${size} מטרים. מה שטח העיגול במ״ר? השתמשי ב־${equation('π ≈ 3.14')}.`,
+    answer, isDiameter ? 'מצאי את הרדיוס על ידי חלוקה ב־2. כפלי רדיוס ברדיוס וב־3.14.'
+      : 'כפלי את הרדיוס בעצמו, ואת המכפלה כפלי ב־3.14.',
+    steps, { workedDiagrams: isDiameter ? ['diameter', 'radius', 'radius'] : ['radius', 'radius'] });
+}
+
+function castleBricks(total, columns, added) {
+  const perColumn = total / columns;
+  const answer = perColumn + added;
+  return variant(`חלקי ${total} לבנים שווה בשווה בין ${columns} עמודים. אחר כך הוסיפי ${added} לבנים לכל עמוד. כמה לבנים יש עכשיו בעמוד אחד?`,
+    answer, 'חלקי את הלבנים בין העמודים. הוסיפי את הלבנים הנוספות למנה שקיבלת.', [
+      ['מחלקים את הלבנים במספר העמודים.', `${total} ÷ ${columns} = ${perColumn}`],
+      ['מוסיפים את הלבנים שנוספו לעמוד אחד.', `${perColumn} + ${added} = ${answer}`]
+    ]);
+}
+
+function castlePotion(whole, a, b, c, d) {
+  const top = whole * b + a;
+  return variant(`הכנת ${equation(`${whole} ${a}/${b}`)} ליטרים של שיקוי. למנעול צריך ${equation(`${c}/${d}`)} מכמות השיקוי. כמה ליטרים צריך?`,
+    top * c / (b * d), 'המירי את המספר המעורב לשבר. כפלי בחלק שצריך לשים במנעול.', [
+      ['ממירים את כמות השיקוי הכוללת לשבר.', `${whole} ${a}/${b} = ${top}/${b}`],
+      ['כופלים בחלק הדרוש ומצמצמים.', `${top}/${b} × ${c}/${d} = ${fractionText(top * c, b * d)}`]
+    ], { fraction: true });
+}
+
+function castleLanterns(values, percent) {
+  const total = values.reduce((a, b) => a + b, 0);
+  const used = total * percent / 100;
+  const answer = total - used;
+  return variant(`המועצה השתמשה ב־${percent}% מכל הפנסים שבתרשים. כמה פנסים נשארו?`,
+    answer, 'חברי את העמודות. חשבי בכמה פנסים השתמשה המועצה והחסירי אותם מהסך הכולל.', [
+      ['מחשבים את סך הפנסים.', `${values.join(' + ')} = ${total}`],
+      ['מוצאים את הכמות שבה השתמשה המועצה.', `${percent}/100 × ${total} = ${used}`],
+      ['מפחיתים כדי למצוא כמה פנסים נשארו.', `${total} − ${used} = ${answer}`]
+    ], { chart: lanternChart(values), strip: percent });
+}
+
+const practiceCharts = [[4, 8, 12, 4], [12, 4, 16, 4], [12, 16, 24, 8], [16, 8, 6, 2]];
+const makeVariants = (build, inputs) => inputs.map(args => build(...args));
+const alternateQuestions = {
+  bridge: [
+    makeVariants(bridgeDivision, [[672, 24], [765, 17], [816, 24], [735, 21]]),
+    makeVariants(bridgeOrder, [[96, 7, 8, 3], [123, 8, 6, 5], [108, 9, 4, 5], [151, 12, 6, 2]]),
+    makeVariants(bridgeDelivery, [[6, 37, 29, 108], [8, 44, 35, 147], [9, 28, 67, 158], [5, 63, 48, 164]]),
+    makeVariants(bridgeChallenge, [[816, 24, 4, 25], [735, 21, 3, 16], [624, 16, 5, 29], [928, 29, 4, 37]])
+  ],
+  forest: [
+    makeVariants(forestProduct, [[2, 3, 3, 7], [5, 6, 3, 10], [4, 7, 7, 8], [3, 8, 4, 9]]),
+    makeVariants(mixedOperation, [[2, 1, 3, 1, 1, 2], [1, 3, 4, 2, 3, 7], [3, 1, 5, 1, 1, 2], [2, 2, 5, 1, 1, 3]]),
+    makeVariants(forestDivision, [[2, 3, 1, 6], [5, 6, 1, 6], [3, 5, 1, 5], [7, 8, 1, 8]]),
+    makeVariants(forestChallenge, [[1, 3, 4, 7, 10], [2, 2, 3, 4, 5], [3, 1, 2, 7, 8], [1, 2, 5, 2, 3]])
+  ],
+  river: [
+    makeVariants(riverCargo, [[5.36, 3.4, 2.59], [7.12, 1.8, 3.47], [6.81, 2.9, 1.57], [8.42, 1.7, 4.58]]),
+    makeVariants(riverProduct, [[7, 42], [8, 27], [9, 36], [5, 48]]),
+    makeVariants(riverDivision, [[56, 7], [63, 7], [84, 6], [45, 9]]),
+    makeVariants(riverDistance, [[4, 1.15, 2.75], [3, 1.65, 3.4], [5, 0.85, 3.16], [4, 1.4, 4.25]])
+  ],
+  market: [
+    makeVariants(marketPart, [[140, 30], [240, 15], [180, 45], [320, 20]]),
+    makeVariants(marketWhole, [[25, 20], [48, 30], [30, 15], [49, 35]]),
+    makeVariants(marketChange, [[50, 60], [80, 108], [120, 156], [160, 184]]),
+    makeVariants(marketChange, [[90, 72], [160, 120], [150, 105], [200, 184]])
+  ],
+  observatory: [
+    makeVariants(observatoryDifference, practiceCharts.map((values, i) => [values, [2, 2, 2, 0][i], [0, 0, 3, 3][i]])),
+    practiceCharts.map(values => observatoryTotal(values, false)),
+    practiceCharts.map(values => observatoryTotal(values, true)),
+    makeVariants(observatoryPercent, [[[6, 4, 10, 5], 3], [[4, 8, 16, 4], 2], [[16, 8, 12, 4], 3], [[20, 15, 10, 5], 1]])
+  ],
+  lake: [
+    [
+      circleName('diameter', 'קוטר', [], 'מה שמו של הקטע שעובר במרכז ומחבר שתי נקודות על המעגל?',
+        'עקבי אחר הקטע מהשפה דרך המרכז עד לצד השני.', 'הקטע עובר במרכז ומגיע משפה לשפה.'),
+      circleName('chord', 'מיתר', [], 'מה שמו של קטע המחבר שתי נקודות על המעגל, כמו הקטע המסומן?',
+        'שני קצות הקטע על המעגל, והקטע המסומן לא עובר במרכז.', 'החיבור הישר בין שתי נקודות על המעגל הוא מיתר.'),
+      circleName('arc', 'קשת', [], 'מה שמו של החלק המסומן על שפת המעגל?',
+        'הסימון עובר לאורך שפת המעגל בין שתי נקודות.', 'הסימון הוא חלק מהמעגל שבין שתי נקודות.'),
+      circleName('center', 'מרכז', ['מרכז המעגל', 'מרכז העיגול'], 'איך קוראים לנקודה המסומנת שמרחקה מכל נקודה על המעגל שווה?',
+        'התבונני בנקודה שבתוך העיגול. כל הרדיוסים יוצאים ממנה.', 'הנקודה שממנה נמדדים הרדיוסים נמצאת במרכז המעגל.')
+    ],
+    [14, 22, 26, 34].map(lakeRadius),
+    [4, 6, 7, 9].map(size => circleArea(size, false, 'הבמה')),
+    [14, 16, 18, 22].map(size => circleArea(size, true, 'הבמה'))
+  ],
+  castle: [
+    makeVariants(castleBricks, [[756, 27, 6], [912, 24, 7], [840, 28, 3], [792, 18, 8]]),
+    makeVariants(castlePotion, [[3, 1, 3, 3, 5], [1, 3, 4, 2, 7], [2, 2, 3, 3, 8], [1, 3, 5, 3, 4]]),
+    practiceCharts.map((values, i) => castleLanterns(values, [25, 50, 20, 75][i])),
+    [10, 12, 14, 18].map(size => circleArea(size, true, 'החלון העגול במגדל'))
+  ]
+};
+
 const byId = id => document.getElementById(id);
 const storageKey = 'number-kingdom-v1';
 const total = regions.length;
@@ -665,7 +1008,7 @@ function goHome(focus = true) {
 }
 
 function startRegion(region, from) {
-  run = { region, questions: [...region.questions], index: 0, cleanRun: true, errors: 0, solved: false };
+  run = { region, questions: [...region.questions], index: 0, variant: 0, cleanRun: true, errors: 0, solved: false };
   returnToMap = from;
   showView('quest');
   renderQuestion();
@@ -686,7 +1029,7 @@ function chartHTML(data) {
   const tableRows = data.names.map((name, index) => '<tr><th scope="row">' + name + '</th><td>' + data.values[index] + '</td></tr>').join('');
   return '<figure class="graph"><figcaption>' + data.title + '</figcaption>' +
     '<div class="plot" aria-hidden="true"><div class="axis">' +
-    [0, 4, 8, 12, 16].map(value => '<span>' + value + '</span>').join('') +
+    [0, 1, 2, 3, 4].map(tick => '<span>' + data.max / 4 * tick + '</span>').join('') +
     '</div><div class="bars">' + displayedBars + '</div><div class="bar-names">' +
     data.names.map(name => '<span>' + name + '</span>').join('') + '</div></div>' +
     '<details><summary>הצגת הנתונים בטבלה</summary><table><thead><tr><th scope="col">יום</th><th scope="col">פנסים</th></tr></thead><tbody>' +
@@ -700,9 +1043,14 @@ function circleCanvas(kind) {
   canvas.height = 160;
   canvas.style.position = 'static';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', kind === 'radius'
-    ? 'מעגל ובו קטע היוצא מן המרכז ומגיע עד שפת המעגל'
-    : 'מעגל ובו קטע העובר מצד אחד דרך המרכז לצד השני');
+  const description = {
+    radius: 'מעגל ובו קטע היוצא מן המרכז ומגיע עד שפת המעגל',
+    diameter: 'מעגל ובו קטע העובר מצד אחד דרך המרכז לצד השני',
+    chord: 'מעגל ובו קטע ישר המחבר שתי נקודות על השפה בלי לעבור במרכז',
+    arc: 'מעגל שחלק מהשפה שלו מסומן באדום בין שתי נקודות',
+    center: 'מעגל ובתוכו נקודה אדומה במרחק שווה מכל נקודה על השפה'
+  };
+  canvas.setAttribute('aria-label', description[kind]);
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
   ctx.beginPath();
@@ -713,20 +1061,32 @@ function circleCanvas(kind) {
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(kind === 'radius' ? 92.5 : 58.5, 40);
-  ctx.lineTo(126.5, 40);
   ctx.strokeStyle = '#9c412c';
   ctx.lineWidth = 2.5;
-  ctx.stroke();
+  if (kind !== 'center') {
+    if (kind === 'arc') {
+      ctx.arc(92.5, 40, 34, Math.PI * -.2, Math.PI / 3);
+    } else {
+      const offset = kind === 'chord' ? 18 : 0;
+      const reach = Math.sqrt(34 * 34 - offset * offset);
+      ctx.moveTo(kind === 'radius' ? 92.5 : 92.5 - reach, 40 + offset);
+      ctx.lineTo(92.5 + reach, 40 + offset);
+    }
+    ctx.stroke();
+  }
   ctx.beginPath();
-  ctx.arc(92.5, 40, 3, 0, 2 * Math.PI);
-  ctx.fillStyle = '#25392b';
+  ctx.arc(92.5, 40, kind === 'center' ? 5 : 3, 0, 2 * Math.PI);
+  ctx.fillStyle = kind === 'center' ? '#9c412c' : '#25392b';
   ctx.fill();
   return canvas;
 }
 
+function currentAlternates() {
+  return alternateQuestions[run.region.id][run.index];
+}
+
 function currentQuestion() {
-  return run.questions[run.index];
+  return run.variant ? currentAlternates()[run.variant - 1] : run.questions[run.index];
 }
 
 let workedStep = 0;
@@ -744,39 +1104,46 @@ function scratchFraction(numerator, denominator) {
   return /^-?\d+$/.test(numerator) && /^\d*[1-9]\d*$/.test(denominator) ? `${numerator}/${denominator}` : null;
 }
 
-function longDivisionBoard(stage) {
-  const [first, second] = divisionSteps(728, 28);
+function longDivisionBoard(stage, dividend, divisor) {
+  const [first, second] = divisionSteps(dividend, divisor);
   function digits(value, last, row, classes = '') {
     const characters = String(value);
     return Array.from(characters, (digit, i) => `<span class="${classes}${i === 0 && classes.includes('division-line') ? ' division-subtract' : ''}" style="grid-column:${last + 3 - characters.length + i};grid-row:${row}">${digit}</span>`).join('');
   }
+  const dividendDigits = Array.from(String(dividend), (digit, index) => {
+    const highlighted = (stage === 0 && index === 0) || (stage === 1 && index < 2) || (stage === 4 && index === 2);
+    return digits(digit, index, 2, 'division-dividend' + (highlighted ? ' division-mark' : ''));
+  }).join('');
   return `<div class="division-grid" aria-hidden="true">
-    <span class="division-divisor">28</span>${digits(72, 1, 2, 'division-dividend' + (stage === 0 ? ' division-mark' : ''))}${digits(8, 2, 2, 'division-dividend' + (stage === 2 ? ' division-mark' : ''))}
-    ${digits(first.digit, first.position, 1, stage === 0 ? 'division-mark' : '')}
-    ${stage >= 1 ? digits(first.multiple, first.position, 3, 'division-line') : ''}
-    ${stage === 1 ? digits(first.remainder, first.position, 4, 'division-mark') : ''}
-    ${stage >= 2 ? digits(second.partial, second.position, 4, stage === 2 ? 'division-mark' : '') : ''}
-    ${stage === 3 ? digits(second.digit, second.position, 1, 'division-mark') + digits(second.multiple, second.position, 5, 'division-line') + digits(second.remainder, second.position, 6, 'division-mark') : ''}
+    <span class="division-divisor">${divisor}</span>${dividendDigits}
+    ${stage >= 1 ? digits(first.digit, first.position, 1, stage === 1 ? 'division-mark' : '') : ''}
+    ${stage >= 2 ? digits(first.multiple, first.position, 3, stage === 2 ? 'division-mark' : 'division-line') : ''}
+    ${stage === 3 ? digits(first.remainder, first.position, 4, 'division-mark') : ''}
+    ${stage >= 4 ? digits(second.partial, second.position, 4, stage === 4 ? 'division-mark' : '') : ''}
+    ${stage >= 5 ? digits(second.digit, second.position, 1, stage === 5 ? 'division-mark' : '') : ''}
+    ${stage >= 6 ? digits(second.multiple, second.position, 5, stage === 6 ? 'division-mark' : 'division-line') : ''}
+    ${stage === 7 ? digits(second.remainder, second.position, 6, 'division-mark') : ''}
     </div>`;
 }
 
 function renderWorked() {
   const question = currentQuestion();
   const region = run.region.id;
-  const stages = solutionSteps[region][run.index];
+  const stages = question.steps ?? solutionSteps[region][run.index];
   const [caption, formula] = stages[workedStep];
-  const isDivision = region === 'bridge' && run.index === 0;
-  const percent = region === 'market' ? [35, 25, 25, 15][run.index] : null;
-  const chartFocus = region === 'observatory' && run.index === 0 ? [2, 3] : [0, 1, 2, 3];
-  const bars = question.chart ? `<div class="worked-bars" aria-hidden="true">${chart.values.map((value, i) => `<span class="worked-bar"><b${chartFocus.includes(i) ? '' : ' class="dim"'} style="height:${value / chart.max * 100}%">${value}</b>${chart.names[i]}</span>`).join('')}</div>` : '';
-  const strip = percent !== null && (run.index < 2 || workedStep === stages.length - 1)
+  const division = question.division;
+  const percent = question.strip ?? (region === 'market' ? [35, 25, 25, 15][run.index] : null);
+  const chartFocus = question.chartFocus ?? (region === 'observatory' && run.index === 0 ? [2, 3] : [0, 1, 2, 3]);
+  const graph = question.chart;
+  const bars = graph ? `<div class="worked-bars" aria-hidden="true">${graph.values.map((value, i) => `<span class="worked-bar"><b${chartFocus.includes(i) ? '' : ' class="dim"'} style="height:${value / graph.max * 100}%">${value}</b>${graph.names[i]}</span>`).join('')}</div>` : '';
+  const strip = percent !== null && (region === 'market' && run.index < 2 || workedStep === stages.length - 1)
     ? `<div class="worked-percent" role="img" aria-label="${percent}% מסומנים מתוך השלם"><span style="width:${percent}%"></span></div>` : '';
   const view = byId('worked-stage');
-  view.innerHTML = `<div class="worked-board">${isDivision ? longDivisionBoard(workedStep) : bars}${formula ? `<div class="worked-formula" dir="ltr">${mathLayout(formula)}</div>` : ''}${strip}</div><figcaption class="worked-caption">${caption}</figcaption>`;
-  if (region === 'lake') {
-    const kind = run.index === 1 && workedStep === 0 || run.index === 3 && workedStep === 0 ? 'diameter' : 'radius';
-    view.querySelector('.worked-board').prepend(circleCanvas(kind));
-  }
+  view.innerHTML = `<div class="worked-board">${division ? longDivisionBoard(workedStep, ...division) : bars}${formula ? `<div class="worked-formula" dir="ltr">${mathLayout(formula)}</div>` : ''}${strip}</div><figcaption class="worked-caption">${caption}</figcaption>`;
+  const kind = question.workedDiagrams?.[workedStep] ?? (region === 'lake'
+    ? run.index === 0 ? question.diagram : (run.index === 1 || run.index === 3) && workedStep === 0 ? 'diameter' : 'radius'
+    : null);
+  if (kind) view.querySelector('.worked-board').prepend(circleCanvas(kind));
   byId('worked-counter').textContent = `שלב ${workedStep + 1} מתוך ${stages.length}`;
   byId('worked-prev').disabled = workedStep === 0;
   byId('worked-next').disabled = workedStep === stages.length - 1;
@@ -798,6 +1165,8 @@ function renderQuestion() {
   byId('quest-count').textContent = extra ? 'אתגר רשות' : 'משימה ' + (run.index + 1) + ' מתוך ' + run.region.questions.length;
   byId('story').textContent = extra ? 'ענית נכון בפעם הראשונה בכל משימות האזור. נפתח לך אתגר נוסף!' : run.region.story;
   byId('story').classList.toggle('challenge', extra);
+  byId('question-switch').hidden = false;
+  byId('question-version').textContent = `גרסה ${run.variant + 1} מתוך ${currentAlternates().length + 1}`;
   byId('problem').innerHTML = question.prompt;
   const illustration = byId('illustration');
   illustration.innerHTML = question.chart ? chartHTML(question.chart) : '';
@@ -808,7 +1177,7 @@ function renderQuestion() {
   input.removeAttribute('aria-invalid');
   input.inputMode = typeof question.answer === 'string' || question.fraction ? 'text' : 'decimal';
   input.dir = typeof question.answer === 'string' ? 'rtl' : 'ltr';
-  byId('format').textContent = typeof question.answer === 'string' ? 'כתבי את שם הקטע.'
+  byId('format').textContent = typeof question.answer === 'string' ? 'כתבי את השם המתאים לסימון.'
     : question.fraction ? 'אפשר לכתוב שבר כמו 1/2, מספר מעורב כמו 1 1/2, או מספר עשרוני.'
     : question.percent ? 'כתבי את מספר האחוזים. לדוגמה, 15 או 15%.'
     : 'כתבי מספר. אם צריך, השתמשי בנקודה עשרונית.';
@@ -885,6 +1254,7 @@ function submitAnswer(event) {
     run.questions.push(run.region.challenge);
   }
   byId('answer-form').hidden = true;
+  byId('question-switch').hidden = true;
   byId('hint-button').hidden = true;
   byId('solution-button').hidden = true;
   byId('skip-challenge').hidden = true;
@@ -922,6 +1292,11 @@ byId('stamp-list').addEventListener('click', openRegion);
 byId('quest-back').addEventListener('click', () => goHome());
 byId('result-back').addEventListener('click', () => goHome());
 byId('answer-form').addEventListener('submit', submitAnswer);
+byId('another-question').addEventListener('click', () => {
+  if (run.solved) return;
+  run.variant = (run.variant + 1) % (currentAlternates().length + 1);
+  renderQuestion();
+});
 byId('hint-button').addEventListener('click', () => {
   byId('hint').innerHTML = 'רמז — ' + currentQuestion().hint;
 });
@@ -940,6 +1315,7 @@ byId('next').addEventListener('click', () => {
   if (run.index === run.questions.length - 1) finishRegion();
   else {
     run.index++;
+    run.variant = 0;
     renderQuestion();
     byId('problem').focus();
   }
