@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141d2d">
+<meta name="description" content="חדר בריחה מתמטי בעברית לתרגול חומר המבחן של כיתה ו׳.">
+<title>סוד מגדל השעון | חדר בריחה מתמטי</title>
+<style>
+  :root { color-scheme: dark; --ink:#161e2c; --paper:#fff5dc; --gold:#ffcf71; --cream:#fff4dc; --muted:#b8c5d6; --line:#456077; --accent:#ffcf71; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100svh; font-family:'Noto Sans Hebrew','Arial Hebrew',Arial,sans-serif; background:radial-gradient(ellipse at 22% 18%,#233c51,transparent 50%),linear-gradient(145deg,#141d2d,#0d1724 72%); color:var(--cream); }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; opacity:.12; background-image:radial-gradient(#e1dcbb 1px,transparent 1px); background-size:23px 23px; mask-image:linear-gradient(135deg,#000,transparent 76%); }
+  button,input,textarea { font:inherit; }
+  button { cursor:pointer; min-height:46px; }
+  :focus-visible { outline:3px solid #6eb5e4; outline-offset:4px; }
+  h1:focus { outline:none; }
+  h1,h2,p { margin:0; }
+  [hidden] { display:none !important; }
+  .shell { width:min(1040px,calc(100% - 36px)); margin:auto; padding:24px 0 30px; position:relative; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:18px; border-bottom:1px solid #395064; }
+  .brand { display:flex; gap:10px; align-items:center; font-weight:750; }
+  .brand-icon { width:28px; height:28px; display:grid; place-items:center; color:var(--gold); border:1px solid var(--gold); border-radius:50%; font-size:18px; }
+  .top .minor { font-size:.9rem; color:var(--muted); }
+  .chip { display:inline-flex; color:var(--accent); font-weight:750; margin-bottom:12px; align-items:center; gap:8px; }
+  .chip::before { content:''; background:currentColor; width:8px; height:8px; transform:rotate(45deg); }
+  .primary,.secondary,.choice { border-radius:9px; font-weight:750; padding:10px 19px; }
+  .primary { color:#241802; background:var(--gold); border:1px solid #e0a64c; box-shadow:0 3px 0 #966023; }
+  .primary:hover { background:#ffe09d; }
+  .primary:active { transform:translateY(2px); box-shadow:0 1px 0 #966023; }
+  .secondary { color:inherit; background:transparent; border:1px solid currentColor; }
+  .secondary:hover { background:#758ca521; }
+  .welcome { min-height:min(590px,75svh); display:grid; grid-template-columns:1.08fr .92fr; gap:clamp(18px,5vw,60px); align-items:center; padding:30px 0; }
+  .welcome h1 { font-size:clamp(3.3rem,8vw,6.6rem); line-height:.95; letter-spacing:-.075em; font-weight:900; }
+  .welcome h1 span { display:block; color:var(--gold); }
+  .intro { margin:22px 0; max-width:440px; font-size:clamp(1.05rem,2vw,1.19rem); line-height:1.65; color:#d6e1eb; }
+  .intro-note { margin-top:17px; color:var(--muted); font-size:.95rem; }
+  .clock-stage { min-width:0; display:grid; place-items:center; aspect-ratio:1; position:relative; }
+  .clock-stage::before,.clock-stage::after { content:''; position:absolute; inset:4%; border-radius:50%; border:1px dashed #627c8e; transform:rotate(-8deg); }
+  .clock-stage::after { inset:11%; border-style:solid; opacity:.65; }
+  .clock { position:relative; width:72%; aspect-ratio:1; border-radius:50%; border:clamp(6px,1vw,13px) solid #b78342; background:radial-gradient(circle,#f9deaa 0%,#e7b878 66%,#cf9454 100%); box-shadow:0 0 0 3px #ffce7c,0 0 0 10px #11202d,0 12px 40px #02080f9c,inset 0 0 28px #8d4d21; color:#3a2824; }
+  .clock-ticks { position:absolute; inset:6%; border-radius:50%; border:1px solid #5c3825; background:repeating-conic-gradient(#583a28 0deg 1deg,transparent 1deg 6deg); }
+  .clock-ticks::after { content:''; position:absolute; inset:4%; background:radial-gradient(circle,#ffe8b8,#ecbd80); border-radius:50%; border:1px solid #9c673b; }
+  .roman { position:absolute; font:bold clamp(1rem,3.2vw,2rem) Georgia,serif; direction:ltr; }
+  .roman.n { top:12%; left:50%; transform:translateX(-50%); }
+  .roman.e { right:12%; top:50%; transform:translateY(-50%); }
+  .roman.s { bottom:12%; left:50%; transform:translateX(-50%); }
+  .roman.w { left:12%; top:50%; transform:translateY(-50%); }
+  .hand { position:absolute; left:50%; bottom:50%; width:4%; height:30%; border-radius:100% 100% 20% 20%; transform-origin:50% 100%; transform:translateX(-50%) rotate(53deg); background:#332625; box-shadow:2px 1px 0 #7d4a2e66; }
+  .hand.hour { height:24%; width:5%; transform:translateX(-50%) rotate(-76deg); }
+  .pin { position:absolute; top:50%; left:50%; width:9%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:#8d502b; border:3px solid #402c23; }
+  .spark { font:clamp(1.2rem,3vw,2.4rem) Georgia,serif; position:absolute; color:var(--gold); z-index:1; }
+  .spark.first { right:4%; top:18%; }.spark.second { bottom:11%; left:9%; }
+  .game { display:grid; grid-template-columns:218px minmax(0,1fr); gap:20px; margin-top:24px; align-items:start; }
+  .trail { border:1px solid #3c536b; border-radius:14px; background:#142333db; padding:16px; }
+  .trail h2 { font-size:1rem; color:#e9f1fa; margin-bottom:12px; }
+  .trail ol { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+  .trail li { border:1px solid transparent; color:#b6c7d9; border-radius:8px; display:flex; align-items:center; gap:8px; padding:7px; font-size:.91rem; }
+  .trail li[aria-current] { color:#fff3d8; background:#2c3e4f; border-color:#51687d; }
+  .trail li.done { color:#e8f8ed; }
+  .marker { flex:0 0 23px; width:23px; height:23px; border:1px solid #7893ad; border-radius:50%; display:grid; place-items:center; font-size:.78rem; }
+  .done .marker { color:#091f18; background:#95d9b3; border-color:#95d9b3; }
+  .digits-label { font-size:.9rem; color:var(--muted); margin:17px 0 8px; }
+  .digits { display:flex; gap:5px; direction:ltr; }
+  .digits span { flex:1 1 0; width:0; max-width:42px; display:grid; place-items:center; min-height:36px; border:1px solid #60758b; border-radius:5px; font:bold 1.05rem ui-monospace,monospace; }
+  .digits .found { color:#251b0b; background:var(--gold); border-color:var(--gold); }
+  .room { background:var(--paper); color:var(--ink); min-height:450px; border-radius:16px; overflow:hidden; box-shadow:0 9px 35px #090f1880; }
+  .room-head { position:relative; isolation:isolate; min-height:154px; display:grid; grid-template-columns:minmax(0,1fr) minmax(134px,35%); align-items:center; gap:13px; background:radial-gradient(ellipse at 9% 22%,#344e62,#1b2b3b 69%); color:var(--cream); padding:18px clamp(17px,4vw,35px); border-top:4px solid var(--accent); border-bottom:1px solid #101e28; }
+  .room-head::before { content:''; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(#7390a326 1px,transparent 1px),linear-gradient(90deg,#7390a326 1px,transparent 1px); background-size:17px 17px; mask-image:linear-gradient(to right,#000,transparent 78%); }
+  .room-art { display:block; width:100%; max-width:232px; justify-self:end; height:auto; aspect-ratio:2/1; }
+  .tower-cutaway { display:block; width:100%; height:auto; max-height:142px; margin:0 0 14px; border-radius:8px; background:#0c1d2b; }
+  .room-head .chip { margin-bottom:6px; font-size:.92rem; }
+  .room-head h1 { font-size:clamp(1.85rem,4vw,2.85rem); line-height:1.1; }
+  .room-head p { color:#d9e2eb; margin-top:8px; line-height:1.45; }
+  .puzzle-body { padding:clamp(17px,4vw,35px); }
+  .step { color:#445b66; font-size:.92rem; font-weight:bold; }
+  .prompt { margin:6px 0 14px; font-size:clamp(1.18rem,3vw,1.5rem); line-height:1.45; }
+  .formula { display:table; direction:ltr; font:bold clamp(1.12rem,4vw,1.64rem) ui-monospace,monospace; background:#efdfbb; color:#202c39; padding:10px 13px; border-radius:7px; margin-bottom:16px; font-variant-numeric:tabular-nums; }
+  .fraction-value { display:inline-flex; direction:ltr; align-items:center; gap:.21em; white-space:nowrap; vertical-align:middle; font-variant-numeric:tabular-nums; margin-inline:.08em; }
+  .fraction-value.has-whole { gap:.25em; }
+  .fraction-stack { display:inline-grid; justify-items:stretch; text-align:center; line-height:1.06; font-size:.83em; min-width:1.05em; }
+  .fraction-stack > span { padding:.05em .15em; }
+  .fraction-stack > span:first-child { border-bottom:.085em solid currentColor; }
+  .fraction-model { display:flex; align-items:center; flex-wrap:wrap; gap:9px 12px; direction:ltr; max-width:max-content; margin:-7px 0 17px auto; background:#edf1dd; border:1px solid #9aaf91; border-radius:7px; padding:8px 11px; color:#31564d; font-weight:750; }
+  .fraction-units { display:flex; gap:4px; }
+  .fraction-unit { display:grid; grid-template-columns:repeat(var(--parts),1fr); gap:2px; width:clamp(22px,8vw,45px); height:13px; padding:2px; border:1px solid #67897a; border-radius:3px; background:#fcffed; }
+  .fraction-unit span { border-radius:1px; background:#d6e7d5; }
+  .fraction-unit .filled { background:#437b66; }
+  .answer-format { font-size:.86rem; margin:0 0 12px; line-height:1.55; color:#46545f; }
+  .answer-format code { color:#233c4b; padding:2px 5px; border:1px solid #b6bfb6; background:#fff9e8; border-radius:4px; }
+  .puzzle-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:-3px 0 12px; padding-bottom:9px; border-bottom:1px solid #d5c5a4; }
+  .scratch-open { display:inline-flex; align-items:center; gap:8px; margin-inline-start:auto; border:1px solid #738873; border-radius:7px; background:#e8eddb; color:#233c33; padding:6px 11px; font-weight:750; font-size:.9rem; }
+  .scratch-open:hover { background:#dce7cc; }
+  .paper-icon { display:block; width:13px; height:16px; border:1px solid currentColor; border-radius:2px; background:repeating-linear-gradient(transparent 0 3px,currentColor 3px 4px,transparent 4px 5px) center / 7px 10px no-repeat; }
+  .answer-label { display:block; font-weight:bold; margin-bottom:6px; }
+  .answer-row,.action-row,.choices { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+  .answer-row { margin-bottom:12px; }
+  input { min-height:48px; width:min(100%,220px); border-radius:8px; border:1px solid #6c7478; color:var(--ink); background:#fffdf5; padding:8px 12px; font-family:ui-monospace,monospace; direction:ltr; }
+  .choice { background:#fffdf5; color:var(--ink); border:1px solid #677982; }
+  .choice[aria-pressed="true"] { background:#e1f1fa; border:2px solid #246085; padding:9px 18px; }
+  .choice:disabled { cursor:default; }
+  .choices { margin-bottom:12px; }
+  .feedback,.hint { padding:10px 13px; border-radius:8px; margin:10px 0; line-height:1.55; }
+  .feedback:empty { display:none; }
+  .feedback.good { background:#d5eddb; color:#124a29; }
+  .feedback.bad { background:#f8e1d2; color:#772b1b; }
+  .hint { background:#f2e1b7; color:#4f3c19; }
+  .graph { max-width:460px; display:grid; gap:6px; padding:12px; border:1px solid #d2bd91; border-radius:8px; margin:0 0 14px; }
+  .bar-row { display:grid; gap:8px; grid-template-columns:48px 1fr; align-items:center; }
+  .bar { min-width:2.5em; background:#3e627c; color:white; border-radius:4px; text-align:center; padding:3px 0; font-variant-numeric:tabular-nums; }
+  .circle-diagram { width:124px; aspect-ratio:1; border:3px solid #426a7d; border-radius:50%; position:relative; margin:0 0 15px; background:#e4f3f4; }
+  .circle-diagram::before { content:''; position:absolute; top:calc(50% - 1px); height:3px; inset-inline:0; background:#a64e26; }
+  .circle-diagram::after { content:''; position:absolute; width:9px; height:9px; border-radius:50%; left:50%; top:50%; transform:translate(-50%,-50%); background:#284c5d; }
+  .result-key { width:65px; min-height:68px; display:grid; place-items:center; margin:6px 0 15px; color:#2e1d07; background:#ffcf71; border:3px double #805620; border-radius:10px; font:bold 2.5rem ui-monospace,monospace; }
+  .result-copy { line-height:1.6; margin-bottom:16px; }
+  .restart-link { color:var(--muted); background:none; border:0; padding:4px 0; text-decoration:underline; margin-top:7px; }
+  .scratch-dialog { color-scheme:light; width:min(620px,calc(100% - 24px)); max-height:calc(100% - 24px); padding:clamp(14px,3vw,25px); border:2px solid #a6844a; border-radius:14px; color:var(--ink); background:var(--paper); box-shadow:0 20px 80px #080e17bb; }
+  .scratch-dialog::backdrop { background:#081324b8; }
+  .scratch-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+  .scratch-head h2 { font-size:clamp(1.35rem,4vw,1.96rem); }
+  .scratch-head form { flex:none; }
+  .scratch-head button,.scratch-tools button { min-height:42px; padding:6px 12px; }
+  .scratch-intro,.scratch-help { font-size:.91rem; color:#40515a; line-height:1.5; }
+  .scratch-tabs { display:flex; gap:7px; margin:12px 0; }
+  .scratch-tabs button { min-height:42px; border:1px solid #75876f; border-radius:6px; background:#f1ead5; color:var(--ink); padding:6px 12px; font-weight:700; }
+  .scratch-tabs button[aria-pressed="true"] { background:#345f4f; color:#fffbed; }
+  .scratch-label { font-weight:700; display:block; margin-bottom:7px; }
+  #scratch-text,#scratch-canvas { width:100%; display:block; border:1px solid #889887; border-radius:6px; color:#243847; }
+  #scratch-text { resize:vertical; min-height:155px; padding:0 13px; font-size:1rem; line-height:27px; background:repeating-linear-gradient(#fffdf3 0 26px,#c2d4d2 26px 27px); }
+  .scratch-fraction-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:8px 0; }
+  .scratch-fraction-bar button,.scratch-fraction-form button { min-height:42px; padding:6px 12px; }
+  .scratch-fraction-form { display:flex; flex-wrap:wrap; align-items:end; gap:9px; padding:9px; margin:8px 0; border:1px solid #a2ae98; border-radius:7px; background:#edf0df; }
+  .scratch-fraction-form label { display:grid; gap:3px; font-weight:700; }
+  .scratch-fraction-form input { width:82px; min-height:42px; padding:5px 8px; }
+  .scratch-preview { margin-top:10px; padding:8px 11px; border:1px solid #a2ae98; border-radius:7px; background:#fffdf3; }
+  .scratch-preview h3 { margin:0 0 4px; font-size:.94rem; }
+  .scratch-preview-lines { white-space:pre-wrap; overflow-wrap:anywhere; font-size:1rem; line-height:1.7; max-height:120px; overflow:auto; }
+  #scratch-canvas { aspect-ratio:2/1; height:auto; background:linear-gradient(#a9c7c783 1px,transparent 1px),linear-gradient(90deg,#a9c7c783 1px,transparent 1px),#fffdf3; background-size:18px 18px; touch-action:none; cursor:crosshair; }
+  .scratch-tools { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:7px; }
+  .scratch-tools button:disabled { opacity:.55; cursor:default; }
+  @media (max-width:700px) {
+    .shell { width:calc(100% - 24px); padding-top:14px; }
+    .welcome { gap:8px; grid-template-columns:1fr; padding-top:25px; }
+    .clock-stage { grid-row:1; width:min(52vw,225px); margin:auto; }
+    .welcome h1 span { display:inline; }
+    .welcome h1 { font-size:clamp(2.7rem,11vw,4.45rem); }
+    .intro { margin:14px 0; }
+    .game { grid-template-columns:1fr; margin-top:12px; gap:12px; }
+    .trail { padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .tower-cutaway { display:none; }
+    .trail h2,.trail .room-name,.digits-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .trail ol { display:flex; gap:2px; }
+    .trail li { padding:3px; }
+    .marker { width:20px; height:20px; flex-basis:20px; }
+    .digits { flex:1; justify-content:flex-end; gap:3px; }
+    .digits span { min-height:28px; max-width:28px; }
+    .room { min-height:0; }
+    .top .minor { font-size:.8rem; }
+  }
+  @media (max-width:400px) {
+    .room-head { grid-template-columns:minmax(0,1fr) 92px; gap:7px; min-height:132px; }
+    .room-head p { font-size:.92rem; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .welcome,.room { animation:appear .36s ease-out both; }
+    @keyframes appear { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:none; } }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">◷</span> מגדל השעון</div>
+    <div class="minor">חדר בריחה מתמטי · כיתה ו׳</div>
+  </header>
+  <main>
+    <section id="welcome" class="welcome">
+      <div>
+        <div class="chip">תעלומת המגדל</div>
+        <h1 tabindex="-1">סוד <span>מגדל השעון</span></h1>
+        <p class="intro">השעון הגדול נעצר, ודלת המגדל ננעלה. בכל חדר מסתתרת ספרה אחת. פתרי את החידות, אספי חמש ספרות וגלי את קוד הכספת שיפעיל את השעון מחדש.</p>
+        <button id="start" class="primary" type="button">כניסה למגדל</button>
+        <p class="intro-note">דף חישובים ורמזים מחכים לך בחדרים. שחקי בקצב שלך.</p>
+      </div>
+      <div class="clock-stage" aria-hidden="true">
+        <span class="spark first">✦</span><span class="spark second">✧</span>
+        <div class="clock"><div class="clock-ticks"></div><span class="roman n">XII</span><span class="roman e">III</span><span class="roman s">VI</span><span class="roman w">IX</span><div class="hand hour"></div><div class="hand"></div><div class="pin"></div></div>
+      </div>
+    </section>
+    <div id="game" class="game" hidden>
+      <aside class="trail" aria-label="מפת החדרים וספרות הקוד">
+        <h2>מפת המגדל</h2><canvas id="tower-cutaway" class="tower-cutaway" width="360" height="280" aria-hidden="true"></canvas><ol id="trail"></ol>
+        <p class="digits-label">ספרות הקוד, משמאל לימין</p>
+        <div id="digits" class="digits"></div>
+      </aside>
+      <section class="room" id="room" aria-labelledby="room-title"></section>
+      <div><button id="restart" class="restart-link" type="button">התחלה מחדש</button></div>
+    </div>
+  </main>
+</div>
+<dialog id="scratch-dialog" class="scratch-dialog" aria-labelledby="scratch-title" aria-describedby="scratch-intro">
+  <div class="scratch-head">
+    <h2 id="scratch-title">דף חישובים</h2>
+    <form method="dialog"><button class="secondary" type="submit" autofocus>חזרה לחידה</button></form>
+  </div>
+  <p class="scratch-intro" id="scratch-intro">החישובים נשמרים כשאת עוברת בין החדרים במשחק הזה.</p>
+  <div class="scratch-tabs" role="group" aria-label="דרך העבודה">
+    <button type="button" id="scratch-writing" aria-controls="scratch-writing-panel" aria-pressed="true">הקלדה</button>
+    <button type="button" id="scratch-drawing" aria-controls="scratch-drawing-panel" aria-pressed="false">ציור חופשי</button>
+  </div>
+  <div id="scratch-writing-panel">
+    <label class="scratch-label" for="scratch-text">החישובים שלך</label>
+    <textarea id="scratch-text" rows="6" dir="auto" spellcheck="false" aria-describedby="scratch-fraction-help"></textarea>
+    <div class="scratch-fraction-bar">
+      <button class="secondary" type="button" id="scratch-fraction-open" aria-controls="scratch-fraction-form" aria-expanded="false">הוסיפי שבר</button>
+      <span class="scratch-help" id="scratch-fraction-help">אפשר גם להקליד <bdi dir="ltr">3/4</bdi> או <bdi dir="ltr">2 1/3</bdi>.</span>
+    </div>
+    <form class="scratch-fraction-form" id="scratch-fraction-form" hidden>
+      <label for="scratch-numerator">מונה<input id="scratch-numerator" required inputmode="numeric" pattern="-?[0-9]+" maxlength="12" autocomplete="off"></label>
+      <label for="scratch-denominator">מכנה<input id="scratch-denominator" required inputmode="numeric" pattern="[0-9]*[1-9][0-9]*" title="מספר שלם גדול מאפס" maxlength="12" autocomplete="off"></label>
+      <button class="primary" type="submit">הכניסי לדף</button>
+      <button class="secondary" id="scratch-fraction-cancel" type="button">ביטול</button>
+    </form>
+    <section class="scratch-preview" id="scratch-preview" aria-labelledby="scratch-preview-title" hidden>
+      <h3 id="scratch-preview-title">תצוגת החישוב</h3>
+      <div class="scratch-preview-lines" id="scratch-preview-lines" dir="ltr"></div>
+    </section>
+  </div>
+  <div id="scratch-drawing-panel" hidden>
+    <p class="scratch-label" id="scratch-draw-label">משטח ציור</p>
+    <canvas id="scratch-canvas" width="1000" height="500" aria-labelledby="scratch-draw-label" aria-describedby="scratch-draw-help"></canvas>
+    <div class="scratch-tools">
+      <p class="scratch-help" id="scratch-draw-help">ציירי באצבע, בעכבר או בעט.</p>
+      <button class="secondary" type="button" id="scratch-undo" disabled>בטלי קו אחרון</button>
+    </div>
+  </div>
+</dialog>
+<script id="game-model">
+const rooms = [
+  { name:'חדר גלגלי השיניים', topic:'מספרים טבעיים וסדר פעולות', color:'#ffcd76', story:'גלגלי השיניים יצאו מכיוון. כל פתרון מזיז אחד מהם למקומו.', digit:'8', puzzles:[
+    { title:'איזו תוצאה מפעילה את גלגל השיניים הראשון?', formula:'8 + 4 × 6', answer:32, hint:'חשבי את הכפל לפני החיבור.', explain:'4 כפול 6 שווה 24. מוסיפים 8 ומקבלים 32.' },
+    { title:'חלקי 576 שיניים שווה בשווה בין 24 גלגלים. כמה שיניים יהיו בכל גלגל?', formula:'576 ÷ 24', answer:24, hint:'24 כפול 20 שווה 480. כמה נשאר, וכמה פעמים 24 נכנס בשארית?', explain:'אחרי חלוקה של 20 שיניים לכל גלגל נשארות 96 שיניים. הן מספיקות לעוד 4 שיניים לכל גלגל, כך שבכל גלגל יש 24 שיניים.' },
+    { title:'פתרי את התרגיל שמכוון את גלגל השיניים האחרון.', formula:'(54 − 18) ÷ 2', answer:18, hint:'חשבי תחילה את מה שבסוגריים.', explain:'54 פחות 18 שווה 36. חצי מ־36 הוא 18.' }
+  ]},
+  { name:'מעבדת השיקויים', topic:'כפל וחילוק שברים ועשרוניים', color:'#a8dfbe', story:'ארבע מדידות מדויקות ימלאו את מכל הדלק של המגדל.', digit:'3', puzzles:[
+    { title:'חשבי את הכמות לפי המתכון. אפשר לענות בשבר או במספר מעורב.', formula:'2 1/2 × 4/3', answer:10/3, hint:'המירי את 2 1/2 לשבר שמכנהו 2 לפני הכפל.', explain:'2 1/2 שווה 5/2. כופלים ב־4/3 ומצמצמים את 20/6 ל־10/3, כלומר 3 1/3.' },
+    { title:'איזו כמות מתקבלת בכפל שתי המידות?', formula:'4/5 × 5/6', answer:2/3, hint:'אפשר לצמצם את ה־5 במונה עם ה־5 במכנה.', explain:'אחרי הצמצום נשאר 4/6. מצמצמים ב־2 ומקבלים 2/3.' },
+    { title:'כמה מנות של חצי כוס אפשר למזוג משלושת רבעי כוס? אפשר גם חלק ממנה.', formula:'3/4 ÷ 1/2', answer:1.5, hint:'בחילוק בשבר הופכים את השבר שמחלקים בו ואז כופלים.', explain:'כופלים 3/4 ב־2. התוצאה היא 6/4, כלומר מנה וחצי.' },
+    { title:'במכל יש 7.2 ליטר. השתמשת ב־1.85 ליטר. כמה ליטרים נשארו?', formula:'7.2 − 1.85', answer:5.35, hint:'כתבי 7.2 בתור 7.20 ויישרי את הנקודות העשרוניות.', explain:'7.20 פחות 1.85 שווה 5.35 ליטר.' }
+  ]},
+  { name:'חנות החלפים', topic:'אחוזים', color:'#fab69b', story:'המוכרת תשחרר את החלק החסר אחרי שתבדקי שלושה מחירים.', digit:'6', puzzles:[
+    { title:'מחיר גלגל שיניים הוא 60 שקלים. יש עליו 30% הנחה. כמה שקלים חוסכים?', answer:18, hint:'10% מ־60 הם 6 שקלים. 30% הם פי שלושה.', explain:'שלוש פעמים 6 שקלים הן 18 שקלים. זה סכום ההנחה.' },
+    { title:'סכום ההנחה על השמן הוא 15 שקלים, שהם 25% מהמחיר המקורי. מה היה המחיר המקורי בשקלים?', answer:60, hint:'25% הם רבע. ארבעה רבעים מרכיבים את המחיר המקורי.', explain:'אם רבע מהמחיר הוא 15 שקלים, המחיר המלא הוא 4 כפול 15, כלומר 60 שקלים.' },
+    { title:'מחיר הקפיץ ירד מ־80 ל־60 שקלים. בכמה אחוזים ירד המחיר?', answer:25, percent:true, hint:'חשבי את ההפרש וחלקי אותו במחיר המקורי.', explain:'ההפרש הוא 20 שקלים. 20 מתוך 80 הם רבע, כלומר 25%.' }
+  ]},
+  { name:'ארכיון המבקרים', topic:'חקר נתונים', color:'#a5d7f7', story:'מצאת את תרשים המבקרים שהשאיר שומר המגדל. הוא החביא בו את הרמז הבא.', digit:'2', puzzles:[
+    { title:'כמה מבקרים הגיעו למגדל בסך הכול בשלושת הימים?', visual:'graph', answer:45, hint:'חברי את מספר המבקרים משלוש העמודות.', explain:'20 ועוד 10 ועוד 15 שווה 45 מבקרים.' },
+    { title:'באיזה יום הגיעו הכי הרבה מבקרים?', visual:'graph', answer:'ראשון', options:['ראשון','שני','שלישי'], hint:'חפשי את העמודה הארוכה ביותר.', explain:'ביום ראשון הגיעו 20 מבקרים. זה המספר הגבוה ביותר בתרשים.' },
+    { title:'אילו הגיעו ביום השני 5 מבקרים נוספים, כמה מבקרים היו מגיעים באותו יום?', visual:'graph', answer:15, hint:'התחילי מהמספר שמופיע בשורה של יום שני והוסיפי 5.', explain:'ביום שני הגיעו 10 מבקרים. עם עוד 5 היו מגיעים 15.' }
+  ]},
+  { name:'סדנת לוח השעון', topic:'מעגל ועיגול', color:'#d3bdf2', story:'רק לוח שעון בגודל הנכון יתאים למגדל.', digit:'4', puzzles:[
+    { title:'איך קוראים לקו הכתום שמחבר שתי נקודות על המעגל ועובר דרך המרכז?', visual:'circle', options:['רדיוס','קוטר','קשת'], answer:'קוטר', hint:'רדיוס מגיע מהמרכז לשפת המעגל. הקו הכתום עובר מצד לצד.', explain:'לקטע שעובר דרך המרכז ומחבר שתי נקודות על המעגל קוראים קוטר.' },
+    { title:'קוטר לוח השעון הוא 14 ס״מ. מה הרדיוס שלו בסנטימטרים?', answer:7, hint:'הקוטר מורכב משני רדיוסים.', explain:'14 חלקי 2 שווה 7 ס״מ.' },
+    { title:'רדיוס עיגול הזהב הוא 3 ס״מ. מה שטחו בסמ״ר? השתמשי ב־3.14 במקום π.', answer:28.26, hint:'שטח עיגול שווה ל־π כפול הרדיוס בריבוע.', explain:'3 בריבוע שווה 9. מכפילים 9 ב־3.14 ומקבלים 28.26 סמ״ר.' }
+  ]}
+];
+
+function isCorrect(puzzle, entry) {
+  const glyphs = { '½':'1/2', '⅓':'1/3', '⅔':'2/3', '¼':'1/4', '¾':'3/4' };
+  let value = entry.trim();
+  if (puzzle.options) return value === puzzle.answer;
+  value = value.replace(/[½⅓⅔¼¾]/g, glyph => ' ' + glyphs[glyph]).trim().replace(',', '.');
+  if (puzzle.percent) value = value.replace(/\s*%$/, '');
+  const fraction = value.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*([1-9]\d*)$/);
+  let number;
+  if (fraction) {
+    const [, whole, numerator, denominator] = fraction;
+    if (whole && Number(numerator) >= Number(denominator)) return false;
+    number = Number(whole || 0) + Number(numerator) / Number(denominator);
+  } else if (/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) {
+    number = Number(value);
+  }
+  return Number.isFinite(number) && Math.abs(number - puzzle.answer) < 1e-9;
+}
+
+function codeFrom(completedRooms) {
+  return completedRooms === rooms.length ? rooms.map(room => room.digit).join('') : null;
+}
+
+function scratchFraction(numerator, denominator) {
+  const top = numerator.trim();
+  const bottom = denominator.trim();
+  return /^-?\d+$/.test(top) && /^\d*[1-9]\d*$/.test(bottom) ? `${top}/${bottom}` : null;
+}
+
+function scratchFractionPreview(text) {
+  return renderFractions(text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
+}
+</script>
+<script>
+const node = id => document.getElementById(id);
+let roomIndex = 0;
+let puzzleIndex = 0;
+let completed = 0;
+let hintsUsed = 0;
+let wrongAnswers = 0;
+
+const scratch = {
+  trigger: null,
+  strokes: [],
+  pointer: null
+};
+const scratchCanvas = node('scratch-canvas');
+const scratchContext = scratchCanvas.getContext('2d');
+scratchContext.strokeStyle = scratchContext.fillStyle = '#263d65';
+scratchContext.lineCap = 'round';
+scratchContext.lineJoin = 'round';
+scratchContext.lineWidth = 4.5;
+
+function setScratchMode(mode) {
+  for (const option of ['writing', 'drawing']) {
+    const active = mode === option;
+    node('scratch-' + option).setAttribute('aria-pressed', String(active));
+    node('scratch-' + option + '-panel').hidden = !active;
+  }
+}
+
+function drawInk(point, previous) {
+  scratchContext.beginPath();
+  if (previous) {
+    scratchContext.moveTo(previous.x, previous.y);
+    scratchContext.lineTo(point.x, point.y);
+    scratchContext.stroke();
+  } else {
+    scratchContext.arc(point.x, point.y, scratchContext.lineWidth / 2, 0, Math.PI * 2);
+    scratchContext.fill();
+  }
+}
+
+function redrawInk() {
+  scratchContext.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+  for (const stroke of scratch.strokes) {
+    stroke.forEach((point, index) => drawInk(point, stroke[index - 1]));
+  }
+  node('scratch-undo').disabled = scratch.strokes.length === 0;
+}
+
+function scratchPoint(event) {
+  const rect = scratchCanvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) / rect.width * scratchCanvas.width,
+    y: (event.clientY - rect.top) / rect.height * scratchCanvas.height
+  };
+}
+
+scratchCanvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || scratch.pointer !== null) return;
+  scratch.pointer = event.pointerId;
+  scratchCanvas.setPointerCapture(event.pointerId);
+  const point = scratchPoint(event);
+  scratch.strokes.push([point]);
+  drawInk(point);
+  node('scratch-undo').disabled = false;
+});
+
+scratchCanvas.addEventListener('pointermove', event => {
+  if (event.pointerId !== scratch.pointer) return;
+  const stroke = scratch.strokes.at(-1);
+  const point = scratchPoint(event);
+  drawInk(point, stroke.at(-1));
+  stroke.push(point);
+});
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  scratchCanvas.addEventListener(type, event => {
+    if (event.pointerId === scratch.pointer) scratch.pointer = null;
+  });
+}
+
+node('scratch-drawing').onclick = () => setScratchMode('drawing');
+node('scratch-writing').onclick = () => setScratchMode('writing');
+node('scratch-undo').onclick = () => {
+  scratch.pointer = null;
+  scratch.strokes.pop();
+  redrawInk();
+  if (node('scratch-undo').disabled) node('scratch-drawing').focus();
+};
+node('scratch-dialog').addEventListener('close', () => {
+  scratch.pointer = null;
+  hideScratchFraction();
+  if (scratch.trigger?.isConnected) scratch.trigger.focus();
+});
+
+function renderFractions(text) {
+  return text.replace(/(?:(-?\d+) )?(-?\d+)\/(\d+)/g, (source, whole, numerator, denominator) =>
+    `<bdi class="fraction-value${whole ? ' has-whole' : ''}" dir="ltr" role="math" aria-label="${source}">${whole ? `<span aria-hidden="true">${whole}</span>` : ''}<span class="fraction-stack" aria-hidden="true"><span>${numerator}</span><span>${denominator}</span></span></bdi>`
+  );
+}
+
+const scratchText = node('scratch-text');
+const scratchFractionForm = node('scratch-fraction-form');
+const scratchFractionOpen = node('scratch-fraction-open');
+
+function updateScratchPreview() {
+  const preview = node('scratch-preview');
+  const hasFraction = /\d+\/\d+/.test(scratchText.value);
+  preview.hidden = !hasFraction;
+  node('scratch-preview-lines').innerHTML = hasFraction ? scratchFractionPreview(scratchText.value) : '';
+}
+
+function hideScratchFraction() {
+  scratchFractionForm.reset();
+  scratchFractionForm.hidden = true;
+  scratchFractionOpen.setAttribute('aria-expanded', 'false');
+}
+
+scratchText.addEventListener('input', updateScratchPreview);
+scratchFractionOpen.onclick = () => {
+  if (!scratchFractionForm.hidden) {
+    hideScratchFraction();
+    return;
+  }
+  scratchFractionForm.hidden = false;
+  scratchFractionOpen.setAttribute('aria-expanded', 'true');
+  node('scratch-numerator').focus();
+};
+node('scratch-fraction-cancel').onclick = () => {
+  hideScratchFraction();
+  scratchFractionOpen.focus();
+};
+scratchFractionForm.onsubmit = event => {
+  event.preventDefault();
+  const fraction = scratchFraction(node('scratch-numerator').value, node('scratch-denominator').value);
+  if (fraction === null) return;
+  const start = scratchText.selectionStart;
+  const end = scratchText.selectionEnd;
+  const before = /[\d/]$/.test(scratchText.value.slice(0, start)) ? ' ' : '';
+  const after = /^[\d/]/.test(scratchText.value.slice(end)) ? ' ' : '';
+  scratchText.setRangeText(before + fraction + after, start, end, 'end');
+  updateScratchPreview();
+  hideScratchFraction();
+  scratchText.focus();
+};
+
+function fractionModel(formula) {
+  const [left, sign, right] = formula.split(/ ([×÷]) /);
+  function units(operand) {
+    const [, whole, numerator, denominator] = operand.match(/^(?:(\d+) )?(\d+)\/(\d+)$/);
+    const parts = Number(denominator);
+    const filled = Number(whole || 0) * parts + Number(numerator);
+    return '<span class="fraction-units">' + Array.from({length: Math.ceil(filled / parts)}, (_, unit) =>
+      `<span class="fraction-unit" style="--parts:${parts}">${Array.from({length: parts}, (_, part) =>
+        part + unit * parts < filled ? '<span class="filled"></span>' : '<span></span>'
+      ).join('')}</span>`
+    ).join('') + '</span>';
+  }
+  return `<div class="fraction-model" aria-hidden="true">${units(left)}<span>${sign}</span>${units(right)}</div>`;
+}
+
+function illustration(canvas) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  function finish(path, fill, stroke, width) {
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill(path);
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke(path);
+    }
+  }
+  const path = (shape, fill, stroke, width = 2) => finish(new Path2D(shape), fill, stroke, width);
+  const round = (x, y, radius, fill, stroke, width = 2) => {
+    const shape = new Path2D();
+    shape.arc(x, y, radius, 0, 2 * Math.PI);
+    finish(shape, fill, stroke, width);
+  };
+  return {ctx, path, round};
+}
+
+function drawTower() {
+  const {path, round} = illustration(node('tower-cutaway'));
+  path('M32 253 H328 M64 266 H296 M39 36 H72 M294 71 H324 M46 161 H75 M286 194 H327', null, '#58717b');
+  path('M85 252 V90 H112 V63 L179 21 L246 63 V90 H274 V252 Z', '#1e394a', '#a48656', 3);
+  path('M108 66 L179 17 L250 66 M179 17 V7 M135 252 V76 M225 252 V76 M105 94 V252 M252 94 V252', null, '#9c895f', 2);
+  round(179, 47, 12, '#203747', '#ffcf71', 2);
+  path('M179 40 V47 L184 50 M154 252 V229 Q179 203 204 229 V252', null, '#daae70', 2.5);
+  for (let i = 0; i <= rooms.length; i++) {
+    const y = 220 - i * 27;
+    const color = [...rooms.map(room => room.color), '#ffcf71'][i];
+    const active = i === roomIndex;
+    path(`M113 ${y + 8} H246`, null, '#65808a');
+    path(`M148 ${y + 2} V${y - 7} Q158 ${y - 20} 168 ${y - 7} V${y + 2} Z M190 ${y + 2} V${y - 7} Q200 ${y - 20} 210 ${y - 7} V${y + 2} Z`, active ? color : i < completed ? '#557568' : '#2b4b5b', color, active ? 2 : 1.3);
+    if (active) {
+      path(`M271 ${y - 4} H304`, null, color, 2);
+      path(`M307 ${y - 4} l6 -5 l6 5 l-6 5 Z`, color);
+    }
+  }
+}
+
+function drawRoom(tone) {
+  const {ctx, path, round} = illustration(node('room-art'));
+  const dark = '#1a3343';
+  const blue = '#577988';
+  path('M28 154 V34 H61 M419 34 H452 V114 M28 193 V215 H66 M407 215 H452 V176', null, blue);
+  path('M33 191 H440 M67 191 V201 M95 191 V198 M385 191 V198 M413 191 V201 M48 67 H83 M407 92 H435 M53 119 H72 M383 55 H410', null, '#6d8b9390');
+  round(48, 67, 3, tone);
+  round(432, 158, 3, tone);
+  const shine = ctx.createRadialGradient(239, 112, 14, 239, 112, 143);
+  shine.addColorStop(0, tone + '28');
+  shine.addColorStop(1, tone + '00');
+  round(239, 112, 143, shine);
+
+  function gear(x, y, radius, teeth) {
+    const tooth = Math.PI * 2 / teeth;
+    let points = '';
+    for (let i = 0; i < teeth; i++) {
+      for (const [part, scale] of [[0,.83],[.18,1],[.66,1],[.82,.83]]) {
+        const angle = tooth * (i + part);
+        points += (points ? ' L' : 'M') + (x + Math.cos(angle) * radius * scale) + ' ' + (y + Math.sin(angle) * radius * scale);
+      }
+    }
+    path(points + ' Z', dark, tone, 3);
+    round(x, y, radius * .64, '#344e5c', tone, 2);
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 2 / 5;
+      round(x + Math.cos(angle) * radius * .4, y + Math.sin(angle) * radius * .4, radius * .125, dark, tone, 1.5);
+    }
+    round(x, y, radius * .16, tone, '#853f34', 2);
+  }
+
+  switch (roomIndex) {
+    case 0:
+      gear(172, 112, 75, 14);
+      gear(278, 140, 53, 11);
+      gear(315, 62, 37, 9);
+      path('M133 177 L110 199 H82 M333 112 H378 L391 98', null, tone, 2);
+      break;
+    case 1:
+      path('M110 185 H377 M128 185 V153 H143 M310 185 V151 H365 M233 70 V34 H337 V104 M227 33 H244 M328 32 H346', null, blue, 3);
+      path('M194 47 H237 V102 L276 159 Q289 185 261 185 H169 Q146 185 154 160 L194 102 Z', dark, tone, 3);
+      path('M170 150 Q190 136 214 150 Q236 160 258 149 L272 170 Q276 179 261 179 H171 Q157 179 161 168 Z', '#639c84', tone, 2);
+      path('M317 89 H350 V127 Q369 137 369 160 Q367 183 334 184 Q303 183 303 160 Q303 140 317 127 Z', dark, tone, 3);
+      path('M310 159 Q328 151 344 158 L362 156 Q365 177 334 178 Q310 178 310 159 Z', '#497d77');
+      path('M186 47 H244 M309 89 H358 M204 74 H219 M210 88 H222 M179 154 L169 173', null, tone, 2);
+      round(215, 129, 5, null, tone);
+      round(198, 143, 3, tone);
+      round(336, 139, 4, null, tone);
+      break;
+    case 2:
+      path('M131 102 H351 V188 H131 Z M119 188 H365 M149 102 V54 H334 V102', dark, tone, 3);
+      path('M118 104 L144 58 H338 L364 104 Q345 124 326 106 Q305 124 282 106 Q262 124 242 106 Q223 124 201 106 Q182 124 158 106 Q140 125 118 104 Z', '#925d54', tone, 3);
+      path('M160 104 L177 58 L204 58 L199 104 Q181 121 160 104 Z M243 104 L241 58 H269 L282 104 Q262 121 243 104 Z M325 104 L306 58 H332 L360 104 Q344 120 325 104 Z', '#e9a98d', tone, 1.5);
+      path('M149 185 V135 H213 V185 M228 150 H343 M228 184 V133 H343 V184', null, tone, 2);
+      round(259, 144, 10, '#6e7868', tone, 2);
+      round(313, 144, 8, '#6e7868', tone, 2);
+      path('M233 165 H338 V182 H233 Z M249 168 V180 M270 168 V180 M291 168 V180 M313 168 V180', '#405768', tone, 2);
+      break;
+    case 3:
+      path('M133 183 V48 H237 V183 Z M242 183 V48 H353 V183 Z M119 184 H366 V194 H119 Z', dark, tone, 3);
+      path('M141 91 H230 M141 136 H230 M247 91 H345 M247 136 H345', null, tone, 2);
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 7; j++) {
+          const x = 146 + j * 11;
+          const y = 87 + i * 45;
+          const h = 16 + (i * 13 + j * 11) % 19;
+          path(`M${x} ${y} v-${h} h7 v${h} Z`, ['#447984','#89937b','#a2bad0'][j % 3], tone, 1.35);
+        }
+      }
+      path('M259 101 H331 V170 H259 Z M262 66 H328 V84 H262 Z', '#6b837f', tone, 2);
+      path('M273 70 H315 V80 H273 Z M267 145 H321 V161 H267 Z M273 115 H313 M273 122 H300 M273 130 H307', dark, tone, 1.6);
+      break;
+    case 4:
+      round(241, 110, 79, dark, tone, 3);
+      round(241, 110, 66, '#354d67', tone, 1.5);
+      round(241, 110, 47, '#21394c', tone, 2);
+      for (let i = 0; i < 24; i++) {
+        const a = i * Math.PI / 12;
+        const start = i % 6 ? 63 : 54;
+        path(`M${241 + start * Math.cos(a)} ${110 + start * Math.sin(a)} L${241 + 69 * Math.cos(a)} ${110 + 69 * Math.sin(a)}`, null, tone, i % 6 ? 1.4 : 3);
+      }
+      path('M150 181 L278 65 L289 72 L161 189 Z M231 118 L196 62 L207 58 L245 104 Z M310 158 L358 172 M310 177 H368', '#9da1b3', tone, 2.5);
+      round(241, 110, 8, tone, dark, 2.2);
+      break;
+    default:
+      path('M130 178 V52 H348 V178 Z M118 178 H360 V192 H118 Z M145 163 V67 H334 V163 Z', dark, tone, 3);
+      path('M148 72 L163 64 H318 L332 77 V154 L311 167 H165 L148 154 Z', '#405666', tone, 2);
+      round(237, 116, 39, dark, tone, 3);
+      round(237, 116, 31, '#554b42', tone, 2);
+      for (let i = 0; i < 5; i++) {
+        const angle = i * Math.PI * 2 / 5;
+        const x = 237 + Math.sin(angle) * 29;
+        const y = 116 + Math.cos(angle) * 29;
+        path(`M237 116 L${x} ${y}`, null, tone, 3);
+        round(x, y, 2, tone);
+      }
+      round(237, 116, 7, tone);
+      path('M308 97 V137 M165 96 H178 M165 138 H178 M298 47 L306 35 L315 47 M162 47 L170 35 L177 47', null, tone, 3);
+  }
+}
+
+function openGame() {
+  roomIndex = puzzleIndex = completed = hintsUsed = wrongAnswers = 0;
+  scratch.strokes = [];
+  scratch.pointer = null;
+  scratchText.value = '';
+  updateScratchPreview();
+  redrawInk();
+  setScratchMode('writing');
+  node('welcome').hidden = true;
+  node('game').hidden = false;
+  node('restart').hidden = false;
+  showPuzzle();
+}
+
+function showTrail() {
+  node('trail').innerHTML = [...rooms.map(room => room.name), 'הכספת'].map((name, i) => {
+    const done = i < completed;
+    return `<li${roomIndex === i ? ' aria-current="step"' : ''}${done ? ' class="done"' : ''}><span class="marker" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="room-name">${name}${done ? ' (הושלם)' : ''}</span></li>`;
+  }).join('');
+  const digits = rooms.map((room, i) => i < completed ? room.digit : '·');
+  node('digits').innerHTML = digits.map(digit => `<span${digit !== '·' ? ' class="found"' : ''} aria-hidden="true">${digit}</span>`).join('');
+  node('digits').setAttribute('aria-label', 'ספרות הקוד משמאל לימין: ' + digits.map(digit => digit === '·' ? 'חסרה' : digit).join(', '));
+  drawTower();
+}
+
+function panel(title, topic, story, content, accent, step = '') {
+  showTrail();
+  const tone = accent || '#ffcf71';
+  node('room').style.setProperty('--accent', tone);
+  node('room').innerHTML = `<div class="room-head"><div><div class="chip">${topic}</div><h1 id="room-title" tabindex="-1">${title}</h1><p>${story}</p></div><canvas id="room-art" class="room-art" width="480" height="240" aria-hidden="true"></canvas></div><div class="puzzle-body"><div class="puzzle-nav">${step ? `<p class="step">${step}</p>` : ''}<button type="button" class="scratch-open" id="scratch-button" aria-haspopup="dialog" aria-controls="scratch-dialog"><span class="paper-icon" aria-hidden="true"></span>דף חישובים</button></div>${content}</div>`;
+  drawRoom(tone);
+  node('scratch-button').onclick = event => {
+    scratch.trigger = event.currentTarget;
+    node('scratch-dialog').showModal();
+  };
+  node('room-title').focus();
+}
+
+function graphic(type) {
+  if (type === 'circle') return '<div class="circle-diagram" role="img" aria-label="מעגל עם קטע כתום העובר דרך נקודת המרכז"></div>';
+  if (type !== 'graph') return '';
+  const days = [['ראשון',20],['שני',10],['שלישי',15]];
+  return '<div class="graph" role="group" aria-label="מספר המבקרים במגדל לפי ימים">' + days.map(([day, value]) => `<div class="bar-row"><span>${day}</span><span class="bar" style="width:${value * 5}%">${value}</span></div>`).join('') + '</div>';
+}
+
+function showPuzzle() {
+  const room = rooms[roomIndex];
+  const puzzle = room.puzzles[puzzleIndex];
+  const fractional = puzzle.formula?.includes('/');
+  const formula = puzzle.formula ? `<div class="formula" dir="ltr">${renderFractions(puzzle.formula)}</div>` : '';
+  const model = fractional ? fractionModel(puzzle.formula) : '';
+  const choices = puzzle.options ? `<div class="choices" role="group" aria-label="אפשרויות תשובה">${puzzle.options.map(option => `<button class="choice" type="button" aria-pressed="false">${option}</button>`).join('')}</div>` : '';
+  const format = fractional ? '<p id="fraction-input-help" class="answer-format">בהקלדה, כתבי למשל <bdi dir="ltr"><code>3/4</code></bdi> או <bdi dir="ltr"><code>2 1/3</code></bdi>.</p>' : '';
+  const answer = puzzle.options ? '' : `<label class="answer-label" for="answer">התשובה שלך</label><div class="answer-row"><input id="answer" type="text" inputmode="${fractional ? 'text' : 'decimal'}" autocomplete="off" maxlength="24"${fractional ? ' aria-describedby="fraction-input-help"' : ''}></div>${format}`;
+  const body = `<h2 class="prompt">${renderFractions(puzzle.title)}</h2>${formula}${model}${graphic(puzzle.visual)}<form id="puzzle-form">${choices}${answer}<div id="feedback" class="feedback" role="status"></div><p id="hint" class="hint" hidden>${renderFractions(puzzle.hint)}</p><div class="action-row"><button class="primary" id="check" type="submit">בדקי תשובה</button><button class="secondary" id="hint-button" type="button" aria-controls="hint" aria-expanded="false">רמז</button><button class="primary" id="next" type="button" hidden>המשיכי</button></div></form>`;
+  panel(room.name, room.topic, room.story, body, room.color, `מנעול ${puzzleIndex + 1} מתוך ${room.puzzles.length}`);
+
+  let selected = '';
+  let revealed = false;
+  const options = node('puzzle-form').querySelectorAll('.choice');
+  for (const button of options) {
+    button.onclick = () => {
+      selected = button.textContent;
+      for (const option of options) option.setAttribute('aria-pressed', String(option === button));
+    };
+  }
+  node('hint-button').onclick = () => {
+    node('hint').hidden = !node('hint').hidden;
+    node('hint-button').setAttribute('aria-expanded', String(!node('hint').hidden));
+    if (!revealed) { hintsUsed++; revealed = true; }
+  };
+  node('puzzle-form').onsubmit = event => {
+    event.preventDefault();
+    if (node('check').hidden) return;
+    const entry = puzzle.options ? selected : node('answer').value;
+    const feedback = node('feedback');
+    if (!entry.trim()) {
+      feedback.className = 'feedback bad';
+      feedback.textContent = puzzle.options ? 'בחרי תשובה כדי לבדוק אותה.' : 'כתבי תשובה כדי לבדוק אותה.';
+      return;
+    }
+    if (!isCorrect(puzzle, entry)) {
+      wrongAnswers++;
+      feedback.className = 'feedback bad';
+      feedback.textContent = 'המנעול עדיין סגור. תוכלי לנסות שוב או לפתוח רמז.';
+      if (node('answer')) node('answer').select();
+      return;
+    }
+    feedback.className = 'feedback good';
+    feedback.innerHTML = 'המנעול נפתח! ' + renderFractions(puzzle.explain);
+    if (node('answer')) node('answer').readOnly = true;
+    for (const option of options) option.disabled = true;
+    node('check').hidden = node('hint-button').hidden = node('hint').hidden = true;
+    node('next').hidden = false;
+    node('next').focus();
+  };
+  node('next').onclick = () => {
+    puzzleIndex++;
+    if (puzzleIndex === room.puzzles.length) showRoomReward(room);
+    else showPuzzle();
+  };
+}
+
+function showRoomReward(room) {
+  completed++;
+  const nextLabel = completed === rooms.length ? 'לכספת' : 'לחדר הבא';
+  panel('מצאת ספרה!', room.name, 'הספרה נוספה לקוד לפי סדר החדרים.', `<div class="result-key" aria-label="ספרה ${room.digit}">${room.digit}</div><button id="next-room" class="primary" type="button">${nextLabel}</button>`, room.color);
+  node('next-room').onclick = () => {
+    roomIndex++;
+    puzzleIndex = 0;
+    if (roomIndex === rooms.length) showVault();
+    else showPuzzle();
+  };
+}
+
+function showVault() {
+  panel('כספת המגדל', 'האתגר האחרון', 'הקלידי את הספרות שאספת לפי הסדר שמופיע ליד מפת החדרים, משמאל לימין.', '<form id="vault-form"><label class="answer-label" for="vault-code">קוד הכספת בן חמש הספרות</label><div class="answer-row"><input id="vault-code" type="text" inputmode="numeric" autocomplete="off" maxlength="9"></div><div id="feedback" class="feedback" role="status"></div><button class="primary" type="submit">פתחי את הכספת</button></form>');
+  node('vault-form').onsubmit = event => {
+    event.preventDefault();
+    if (node('vault-code').value.replace(/\s/g, '') === codeFrom(completed)) {
+      showWin();
+    } else {
+      const feedback = node('feedback');
+      feedback.className = 'feedback bad';
+      feedback.textContent = 'הכספת עדיין נעולה. בדקי שהקלדת את חמש הספרות משמאל לימין.';
+      node('vault-code').select();
+    }
+  };
+}
+
+function showWin() {
+  const total = rooms.reduce((count, room) => count + room.puzzles.length, 0);
+  panel('הצלחת לברוח!', 'הכספת נפתחה', 'גלגלי השיניים חזרו להסתובב, השעון צלצל ודלת המגדל נפתחה.', `<p class="result-copy">פתרת ${total} חידות ופתחת חמישה חדרים.<br>רמזים שנפתחו: ${hintsUsed} · ניסיונות נוספים: ${wrongAnswers}</p><button class="primary" id="again" type="button">שחקי שוב</button>`);
+  node('again').onclick = openGame;
+  node('restart').hidden = true;
+}
+
+node('start').onclick = openGame;
+node('restart').onclick = () => {
+  if (window.confirm('להתחיל מחדש? ההתקדמות במשחק הנוכחי תימחק.')) openGame();
+};
+</script>
+</body>
+</html>
