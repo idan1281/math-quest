@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19372d">
+<title>מסע להצלת ממלכת האחוזים</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #20382c;
+  --muted: #54604a;
+  --paper: #fff7dc;
+  --outer: #f1e5c7;
+  --dark: #1b382e;
+  --gold: #ffc462;
+  --border: #bcab81;
+  --display: "Times New Roman", "David", serif;
+  font-family: "Arial Hebrew", Arial, sans-serif;
+  background: var(--outer);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #9b491f; outline-offset: 4px; }
+.masthead :focus-visible { outline-color: var(--gold); }
+[hidden] { display: none !important; }
+.masthead {
+  background: var(--dark);
+  color: #fff7dc;
+  min-height: 64px;
+  border-bottom: 3px solid #ad7f40;
+}
+.shell { max-width: 1260px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 42px); }
+.masthead .shell { min-height: 62px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.brand { display: flex; gap: 10px; align-items: center; font-weight: 750; }
+.mini-seal {
+  display: grid; place-items: center; width: 34px; aspect-ratio: 1; border: 1px solid #e4b676;
+  border-radius: 50%; color: var(--gold); font-size: 22px; flex: none;
+}
+.status { display: flex; align-items: center; gap: clamp(10px, 2.2vw, 28px); }
+.stars { white-space: nowrap; font-weight: 750; }
+.stars span { color: var(--gold); padding-inline-end: 2px; }
+.reset {
+  color: #faf0cf; background: transparent; border: 1px solid #92a393; border-radius: 7px;
+  padding: 8px 10px; min-height: 38px; white-space: nowrap;
+}
+.reset:hover { background: #324f40; }
+.intro { padding-block: clamp(19px, 3.25vw, 45px) clamp(17px, 2.4vw, 30px); }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: var(--display); color: #203c30; }
+h1 { font-size: clamp(35px, 6.1vw, 75px); line-height: 1.03; letter-spacing: -.033em; }
+.subhead { font-size: clamp(16px, 2vw, 20px); line-height: 1.5; margin-top: 9px; color: #405442; }
+.atlas { display: grid; grid-template-columns: minmax(210px, .84fr) minmax(0, 2.3fr); gap: 18px; align-items: stretch; }
+.journal, .quest, .result, dialog {
+  background: var(--paper); border: 1px solid #a99669; box-shadow: 0 4px 0 #d1bd91;
+}
+.journal { border-radius: 11px; padding: clamp(15px, 2vw, 26px); }
+.journal h2, .result h2 { font-size: clamp(27px, 3vw, 39px); line-height: 1.02; }
+.journal > p, .result > p { line-height: 1.55; margin-block: 9px 17px; color: #3d513e; }
+.stamp-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.stamp-list li { display: flex; gap: 8px; align-items: center; border-top: 1px solid #e2d2a9; min-height: 42px; }
+.stamp-list button {
+  background: transparent; border: 0; padding: 8px 3px;
+  color: var(--ink); text-align: start; flex: 1;
+}
+.stamp-list button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.stamp-list .marker { width: 19px; text-align: center; color: #82612d; font-size: 20px; }
+.stamp-list .earned { color: #80510c; }
+.journal .castle-note { margin: 13px 0 0; padding-top: 12px; border-top: 1px solid #bfa779; font-size: .94rem; }
+.map {
+  position: relative; overflow: hidden; isolation: isolate; min-height: 410px;
+  background: #d4dfc9; border: 2px solid #6e7850; border-radius: 12px;
+  box-shadow: 0 4px 0 #a6a373;
+}
+canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+.map-label {
+  position: absolute; top: 3%; right: 2.5%;
+  background: #fff3d4; border: 1px solid #927747; border-radius: 3px;
+  padding: 6px 10px; font-family: var(--display); font-weight: 700; font-size: 1.04rem;
+}
+.map-pin {
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 2px; min-width: 44px;
+  padding: 0; border: 0; background: transparent; color: #253a2b;
+}
+.map-pin:hover .pin-ring { transform: translateY(-3px); background: #fff8dc; }
+.map-pin:focus-visible { border-radius: 8px; }
+.pin-ring {
+  width: 43px; height: 43px; display: grid; place-items: center; border: 2px solid #274632;
+  border-radius: 50%; background: #ffe8a8; color: #263a2b; box-shadow: 0 2px 0 #243d2c4d;
+  font: bold 24px/1 var(--display); transition: transform .15s ease, background .15s ease;
+}
+.completed .pin-ring { background: #244e36; color: #ffe18e; border-color: #fff2ca; }
+.pin-title {
+  background: #fff4d4; border: 1px solid #927744; border-radius: 4px;
+  line-height: 1.05; font-size: clamp(.72rem, 1.4vw, .99rem); font-weight: 750;
+  max-width: 118px; white-space: nowrap; padding: 4px 7px; box-shadow: 0 2px 0 #3a3b3028;
+}
+.map-pin.castle .pin-ring { width: 50px; height: 50px; border-radius: 10px; background: #623f54; color: #fff2d1; border-color: #f8e6b8; }
+.map-pin.castle[aria-disabled="true"] .pin-ring { background: #504e53; }
+.map-pin.castle:hover .pin-ring { background: #784862; }
+.foot { padding-block: 25px 27px; font-size: .92rem; }
+.foot p { line-height: 1.5; color: #3f503b; }
+.quest, .result { max-width: 750px; margin-inline: auto; border-radius: 12px; padding: clamp(17px, 5vw, 43px); }
+.quest-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.crumb { color: #28523b; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
+.quest-count { font-size: .95rem; color: var(--muted); font-weight: 700; margin-inline-start: auto; }
+.question-switch { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; }
+.question-switch .secondary { background: #eee6c6; }
+.question-switch .secondary:hover { background: #e7d7a5; }
+.question-version { color: var(--muted); font-size: .9rem; font-weight: 700; }
+.quest h2 { font-size: clamp(30px, 5vw, 47px); line-height: 1.08; margin-block: 12px 8px; }
+.story { color: #475643; line-height: 1.55; }
+.challenge { padding: 6px 9px; display: inline-block; width: fit-content; background: #f5deb0; border-radius: 4px; font-weight: 700; }
+.problem {
+  font-size: clamp(19px, 3vw, 24px); line-height: 1.62; font-weight: 700;
+  margin-block: 18px; padding: 13px 16px; border-inline-start: 4px solid #a0783f;
+  background: #f6ebc9; border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.problem bdi, bdi { display: inline-block; unicode-bidi: isolate; }
+.answer { display: grid; gap: 8px; }
+.answer label { font-weight: 750; }
+.answer-row, .tools, .result-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: 9px; }
+.answer input {
+  border: 2px solid #8f805e; border-radius: 7px; background: #fffdf5; color: #152c24;
+  padding: 10px 12px; min-height: 48px; width: min(100%, 230px); padding-inline: 12px;
+}
+.answer input[aria-invalid="true"] { border-color: #9c4133; }
+.primary, .secondary {
+  border: 1px solid #224a34; border-radius: 7px; padding: 10px 15px; min-height: 44px; font-weight: 750;
+}
+.primary { background: #244e36; color: #fff9e7; }
+.primary:hover { background: #143c28; }
+.secondary { color: #254430; background: #faf1d6; border-color: #8a7950; }
+.secondary:hover { background: #f3e2b1; }
+.tools { margin-top: 12px; }
+.format { font-size: .93rem; color: #505946; line-height: 1.5; }
+.hint, .feedback { line-height: 1.55; margin-top: 10px; }
+.hint:not(:empty), .feedback:not(:empty) { border-radius: 6px; padding: 11px 13px; }
+.hint:not(:empty) { background: #f5e2b2; color: #493816; }
+.feedback[data-tone="good"] { background: #e2edd0; color: #20462e; }
+.feedback[data-tone="retry"] { background: #f6e2d7; color: #763127; }
+.worked { margin-top: 16px; padding: clamp(12px, 3vw, 20px); border: 1px solid #9ba788; border-radius: 10px; background: #f1f3e4; }
+.worked h3 { font-size: 1.12rem; margin: 0 0 9px; color: #254430; }
+.worked-stage { margin: 0; }
+.worked-board { display: grid; place-items: center; padding: 12px; min-height: 82px; border-radius: 7px; background: repeating-linear-gradient(0deg, transparent 0 19px, #b8c3a64f 19px 20px), repeating-linear-gradient(90deg, transparent 0 19px, #b8c3a64f 19px 20px), #fbfaeb; }
+.worked-formula { direction: ltr; text-align: center; unicode-bidi: isolate; font: 750 clamp(1.04rem, 4vw, 1.52rem)/1.4 ui-monospace, monospace; color: #1c4837; overflow-wrap: anywhere; }
+.worked-fraction, .pct-fr { display: inline-grid; direction: ltr; grid-template-rows: 1fr 1fr; vertical-align: middle; text-align: center; line-height: 1.12; padding: 0 .12em; }
+.worked-fraction > :first-child, .pct-fr > :first-child { border-bottom: 2px solid currentColor; }
+.worked-caption { margin-top: 8px; line-height: 1.45; }
+.worked-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.worked-nav button { padding: 6px 10px; }
+.worked-nav button:disabled { opacity: .51; cursor: default; }
+.worked-counter { font-size: .9rem; color: #405644; }
+.worked-percent { width: min(100%, 300px); direction: ltr; background: #e0e7d2; height: 12px; border-radius: 8px; overflow: hidden; margin-top: 10px; }
+.worked-percent span { display: block; height: 100%; background: #3d6c4b; }
+.percent-caption { margin-top: 4px; color: #345540; font-size: .9rem; }
+.result { margin-top: 8px; }
+.result-icon {
+  color: #74450c; background: #f8dc95; border: 2px solid #ad8243; border-radius: 50%;
+  width: 66px; height: 66px; display: grid; place-items: center; font-size: 34px; margin-bottom: 15px;
+}
+details { margin-top: 10px; }
+summary { cursor: pointer; color: #28523b; }
+.worked-method ol { padding-inline-start: 24px; margin: 7px 0 0; line-height: 1.55; }
+.worked-method li + li { margin-top: 6px; }
+dialog { max-width: min(390px, 90vw); border-radius: 12px; padding: 22px; color: var(--ink); }
+dialog h2 { font-size: 30px; }
+dialog p { margin-block: 10px 17px; line-height: 1.5; }
+dialog::backdrop { background: #142c24aa; }
+.scratch-open { background: #e2ebd2; border-color: #788b6d; }
+.scratch-dialog { box-sizing: border-box; width: min(620px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 24px); padding: clamp(13px, 3vw, 23px); }
+.scratch-head, .scratch-tools, .scratch-modes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.scratch-head { justify-content: space-between; }
+.scratch-head h2 { font-size: clamp(24px, 5vw, 32px); }
+.scratch-dialog .scratch-note { margin: 8px 0; font-size: .93rem; color: #435644; }
+.scratch-modes { margin: 9px 0; }
+.scratch-modes [aria-pressed="true"] { color: #fff9e7; background: #244e36; border-color: #244e36; }
+.scratch-label { display: block; margin-bottom: 5px; font-weight: 750; }
+.scratch-dialog textarea, #scratch-canvas { width: 100%; display: block; border: 1px solid #879479; border-radius: 7px; color: var(--ink); }
+.scratch-dialog textarea { resize: vertical; min-height: 112px; padding: 0 10px; font: inherit; line-height: 27px; background: repeating-linear-gradient(#fffbee 0 26px, #c3ccb2 26px 27px); }
+#scratch-canvas { position: static; height: auto; aspect-ratio: 2/1; touch-action: none; cursor: crosshair; background: linear-gradient(#c3ccb299 1px, transparent 1px), linear-gradient(90deg, #c3ccb299 1px, transparent 1px), #fffbee; background-size: 18px 18px; }
+.scratch-tools { margin-top: 8px; }
+.scratch-tools button:disabled { opacity: .55; cursor: default; }
+.scratch-insert, .scratch-preview { margin-top: 8px; padding: 8px; border: 1px solid #a0ae8b; border-radius: 7px; background: #f1f3e4; }
+.scratch-insert { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.scratch-insert label { display: grid; gap: 4px; font-weight: 750; }
+.scratch-insert input { width: 76px; min-height: 44px; border: 1px solid #879479; border-radius: 6px; padding: 5px 9px; background: #fffbee; color: var(--ink); }
+.scratch-preview h3 { margin: 0 0 3px; font-size: .94rem; }
+#scratch-preview-lines { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; max-height: 120px; overflow: auto; }
+@media (max-width: 760px) {
+  .atlas { grid-template-columns: 1fr; }
+  .map { grid-row: 1; min-height: 380px; }
+  .stamp-list { grid-template-columns: repeat(2, 1fr); column-gap: 12px; }
+  .foot { padding-block: 18px; }
+}
+@media (max-width: 460px) {
+  .masthead .shell { gap: 5px; font-size: .86rem; }
+  .mini-seal { width: 25px; font-size: 16px; }
+  .brand, .status { gap: 5px; }
+  .reset { padding-inline: 6px; }
+  .intro { padding-block-start: 20px; }
+  .map { min-height: 365px; }
+  .map-label { font-size: .85rem; padding: 4px 6px; }
+  .pin-ring { width: 37px; height: 37px; font-size: 21px; }
+  .pin-title { padding-inline: 4px; }
+  .map-pin.castle .pin-ring { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell">
+    <div class="brand"><span class="mini-seal" aria-hidden="true">✦</span> ממלכת האחוזים</div>
+    <div class="status">
+      <p class="stars" id="star-count"><span aria-hidden="true">★</span> כוכבים <bdi>0 / 6</bdi></p>
+      <button type="button" class="reset" id="reset">איפוס מסע</button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro" id="intro">
+    <h1 id="page-title" tabindex="-1">מסע להצלת ממלכת האחוזים</h1>
+    <p class="subhead">שישה כוכבים נפלו מהמגדל. פתרי משימות באחוזים כדי להחזיר אותם ולהאיר את הממלכה!</p>
+  </div>
+  <section id="home" aria-label="מפת ההרפתקה" class="atlas">
+    <aside class="journal" aria-labelledby="journal-title">
+      <h2 id="journal-title">יומן המסע</h2>
+      <p>בחרי אזור במפה. בכל אזור שמסתיים תזכי בכוכב אחד.</p>
+      <ul class="stamp-list" id="stamp-list"></ul>
+      <p class="castle-note" id="castle-note" role="status"></p>
+    </aside>
+    <div class="map" aria-label="אזורי הממלכה">
+      <canvas id="terrain" width="960" height="570" aria-hidden="true"></canvas>
+      <span class="map-label" aria-hidden="true">מפת הממלכה</span>
+      <div id="map-pins"></div>
+    </div>
+  </section>
+  <section id="quest" class="quest" aria-labelledby="quest-title" hidden>
+    <div class="quest-top">
+      <button class="crumb" type="button" id="quest-back">חזרה למפה</button>
+      <p class="quest-count" id="quest-count"></p>
+    </div>
+    <h2 id="quest-title" tabindex="-1"></h2>
+    <p class="story" id="story"></p>
+    <div id="question-switch" class="question-switch">
+      <button class="secondary" id="another-question" type="button" aria-controls="problem">תרגיל אחר</button>
+      <p class="question-version" id="question-version" aria-live="polite"></p>
+    </div>
+    <p class="problem" id="problem" tabindex="-1"></p>
+    <form id="answer-form" class="answer" novalidate>
+      <label for="answer" id="answer-label">התשובה שלך</label>
+      <div class="answer-row">
+        <input id="answer" name="answer" type="text" inputmode="text" dir="ltr" autocomplete="off" aria-describedby="format">
+        <button type="submit" class="primary">בדקי תשובה</button>
+      </div>
+      <p class="format" id="format"></p>
+    </form>
+    <div class="tools">
+      <button class="secondary" id="hint-button" type="button" aria-controls="hint">תני לי רמז</button>
+      <button class="secondary scratch-open" id="scratch-open" type="button" aria-haspopup="dialog" aria-controls="scratch-dialog">דף חישובים</button>
+      <button class="secondary" id="solution-button" type="button" aria-controls="hint" hidden>הראי לי את הדרך</button>
+      <button class="primary" id="next" type="button" hidden>למשימה הבאה</button>
+      <button class="secondary" id="skip-challenge" type="button" hidden>סיום האזור</button>
+    </div>
+    <p id="hint" class="hint" role="status"></p>
+    <p id="feedback" class="feedback" role="status"></p>
+    <section class="worked" id="worked" aria-labelledby="worked-title" hidden>
+      <h3 id="worked-title">דרך הפתרון בהמחשה</h3>
+      <figure class="worked-stage" id="worked-stage" aria-live="polite"></figure>
+      <div class="worked-nav" aria-label="ניווט בין שלבי הפתרון">
+        <button type="button" class="secondary" id="worked-prev">השלב הקודם</button>
+        <span class="worked-counter" id="worked-counter"></span>
+        <button type="button" class="secondary" id="worked-next">השלב הבא</button>
+      </div>
+      <details id="worked-method" class="worked-method" hidden>
+        <summary>דרך נוספת או בדיקה</summary>
+        <ol id="worked-method-steps"></ol>
+      </details>
+    </section>
+  </section>
+  <section id="result" class="result" aria-labelledby="result-title" hidden>
+    <div class="result-icon" aria-hidden="true" id="result-icon">★</div>
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p id="result-copy"></p>
+    <div class="result-actions">
+      <button class="primary" id="result-back" type="button">חזרי למפה</button>
+      <button class="secondary" id="replay" type="button">תרגלי שוב</button>
+    </div>
+  </section>
+  <footer class="foot"><p>שחקי בקצב שלך. בכל משימה אפשר לבקש רמז ולנסות שוב.</p></footer>
+</main>
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+  <h2 id="reset-title">להתחיל מסע חדש?</h2>
+  <p>הכוכבים, ההתקדמות ודף החישובים יתאפסו.</p>
+  <form method="dialog" class="result-actions">
+    <button class="secondary" value="cancel" autofocus>חזרי למשחק</button>
+    <button class="primary" value="reset">אפסי מסע</button>
+  </form>
+</dialog>
+<dialog id="scratch-dialog" class="scratch-dialog" aria-labelledby="scratch-title" aria-describedby="scratch-note">
+  <div class="scratch-head">
+    <h2 id="scratch-title">דף חישובים</h2>
+    <form method="dialog"><button class="secondary">חזרה למשימה</button></form>
+  </div>
+  <p class="scratch-note" id="scratch-note">מה שתכתבי ותציירי יישאר במעבר בין המשימות כל עוד הדף פתוח.</p>
+  <div class="scratch-modes" role="group" aria-label="דרך העבודה">
+    <button class="secondary" type="button" id="scratch-writing" aria-controls="scratch-writing-panel" aria-pressed="true">הקלדה</button>
+    <button class="secondary" type="button" id="scratch-drawing" aria-controls="scratch-drawing-panel" aria-pressed="false">ציור חופשי</button>
+  </div>
+  <div id="scratch-writing-panel">
+    <label class="scratch-label" for="scratch-text">החישובים שלך</label>
+    <textarea id="scratch-text" rows="5" dir="auto" spellcheck="false" aria-describedby="scratch-help"></textarea>
+    <div class="scratch-tools">
+      <button class="secondary" type="button" id="scratch-insert-open" aria-expanded="false" aria-controls="scratch-insert">הוסיפי שבר</button>
+      <span class="scratch-note" id="scratch-help">אפשר גם להקליד <bdi dir="ltr">3/4</bdi> או <bdi dir="ltr">2 1/3</bdi>.</span>
+    </div>
+    <form class="scratch-insert" id="scratch-insert" hidden>
+      <label for="scratch-numerator">מונה<input id="scratch-numerator" dir="ltr" inputmode="numeric" pattern="-?[0-9]+" maxlength="12" required></label>
+      <label for="scratch-denominator">מכנה<input id="scratch-denominator" dir="ltr" inputmode="numeric" pattern="[0-9]*[1-9][0-9]*" maxlength="12" title="מספר שלם גדול מאפס" required></label>
+      <button class="primary" type="submit">הכניסי לדף</button>
+      <button class="secondary" id="scratch-insert-cancel" type="button">ביטול</button>
+    </form>
+    <section class="scratch-preview" id="scratch-preview" aria-labelledby="scratch-preview-title" hidden>
+      <h3 id="scratch-preview-title">תצוגת החישוב</h3>
+      <div id="scratch-preview-lines" dir="ltr"></div>
+    </section>
+  </div>
+  <div id="scratch-drawing-panel" hidden>
+    <p class="scratch-note" id="scratch-draw-help">ציירי בדף המשובץ בעזרת האצבע, העכבר או העט.</p>
+    <canvas id="scratch-canvas" width="1000" height="500" aria-label="משטח ציור" aria-describedby="scratch-draw-help"></canvas>
+    <div class="scratch-tools"><button class="secondary" id="scratch-undo" type="button" disabled>בטלי קו אחרון</button></div>
+  </div>
+</dialog>
+<script src="../percent-questions.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+const math = text => '<bdi dir="ltr">' + text + '</bdi>';
+const chartLabels = {
+  sale: 'הנחה מהמחיר המקורי',
+  rise: 'עלייה ביחס לערך המקורי',
+  fall: 'ירידה ביחס לערך המקורי',
+  rest: 'שנותרו מתוך השלם'
+};
+const bank = (key, offset = 0) => PercentPractice.bank('kingdom', key, offset)
+  .map(question => ({ ...question, chartLabel: chartLabels[key] ?? 'מתוך השלם' }));
+const regions = [
+  {
+    id: 'bridge', pin: 'Ⅰ', name: 'גשר המאה', subject: 'המרה לאחוזים ואחוז משלים', x: 79, y: 34,
+    story: 'שומרת הגשר בודקת אילו חלקים מהדרך כבר שופצו. עזרי לה לתאר אותם באחוזים.',
+    questions: [bank('convert'), bank('rest')], challenge: bank('convert', 5)
+  },
+  {
+    id: 'forest', pin: 'Ⅱ', name: 'יער החלקים', subject: 'חישוב אחוז מתוך כמות', x: 79, y: 69,
+    story: 'רוקחת היער שומרת חלק מהאספקה למשמר הטירה. חשבי כמה פריטים עליה להקצות.',
+    questions: [bank('part'), bank('part', 5)], challenge: bank('part', 7)
+  },
+  {
+    id: 'river', pin: 'Ⅲ', name: 'נהר המבצעים', subject: 'הנחה ומחיר לאחר הנחה', x: 52, y: 83,
+    story: 'סוחרות הרציף ערכו מבצע. חשבי כמה עולה הציוד הדרוש לסירה.',
+    questions: [bank('sale'), bank('sale', 5)], challenge: bank('sale', 7)
+  },
+  {
+    id: 'market', pin: 'Ⅳ', name: 'שוק התקציב', subject: 'מציאת השלם לפי חלק ואחוז', x: 24, y: 76,
+    story: 'סוחרות השוק דיווחו איזה חלק מהתקציב כבר הוציאו. גלי מה היה התקציב המלא.',
+    questions: [bank('whole'), bank('whole', 5)], challenge: bank('whole', 7)
+  },
+  {
+    id: 'observatory', pin: 'Ⅴ', name: 'מצפה האחוזים', subject: 'איזה אחוז מהשלם מייצג החלק', x: 20, y: 42,
+    story: 'במצפה רושמים כמה פריטים נאספו. חשבי איזה אחוז מייצגת כל קבוצה מתוך הסך הכולל.',
+    questions: [bank('of'), bank('of', 5)], challenge: bank('of', 7)
+  },
+  {
+    id: 'lake', pin: 'Ⅵ', name: 'אגם השינויים', subject: 'אחוז עלייה ואחוז ירידה', x: 43, y: 26,
+    story: 'מחירי הציוד ליד האגם השתנו. השווי את המחיר החדש למחיר המקורי כדי לחשב את שיעור השינוי.',
+    questions: [bank('rise'), bank('fall')], challenge: bank('fall', 5)
+  }
+];
+
+const boss = {
+  id: 'castle', pin: '♜', name: 'טירת הצללים', x: 13, y: 17,
+  story: 'קוסמת הצללים נעלה את מגדל האור. פתרי ארבע משימות באחוזים כדי לפתוח את הטירה.',
+  questions: [bank('rest', 6), bank('part', 8), bank('whole', 9), bank('rise', 7)]
+};
+
+const storageKey = 'number-kingdom-percent-v1';
+const total = regions.length;
+let progress = readProgress();
+let run = null;
+let returnToMap = null;
+
+function readProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    return {
+      stars: regions.filter(region => saved?.stars?.includes(region.id)).map(region => region.id),
+      won: saved?.won === true
+    };
+  } catch {
+    return { stars: [], won: false };
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  } catch {
+    // Progress still works for the current page when browser storage is unavailable.
+  }
+}
+
+function showView(id) {
+  for (const view of ['home', 'quest', 'result']) byId(view).hidden = view !== id;
+  byId('intro').hidden = id !== 'home';
+}
+
+function renderMap() {
+  const unlocked = progress.stars.length === total;
+  byId('star-count').innerHTML = '<span aria-hidden="true">★</span> כוכבים ' + math(progress.stars.length + ' / ' + total);
+  byId('map-pins').innerHTML = [...regions, boss].map(region => {
+    const isBoss = region === boss;
+    const completed = isBoss ? progress.won : progress.stars.includes(region.id);
+    const locked = isBoss && !unlocked;
+    const title = region.name + (completed ? ' — הושלם' : locked ? ' — נדרש לאסוף שישה כוכבים' : '');
+    return '<button type="button" class="map-pin' + (isBoss ? ' castle' : '') + (completed ? ' completed' : '') +
+      '" id="pin-' + region.id + '" style="--x:' + region.x + '%;--y:' + region.y + '%" aria-label="' + title + '"' +
+      (locked ? ' aria-disabled="true" aria-describedby="castle-note"' : '') +
+      ' data-region="' + region.id + '"><span class="pin-ring" aria-hidden="true">' + (completed ? '★' : region.pin) +
+      '</span><span class="pin-title">' + region.name + '</span></button>';
+  }).join('');
+  byId('stamp-list').innerHTML = regions.map(region => {
+    const complete = progress.stars.includes(region.id);
+    return '<li><span class="marker' + (complete ? ' earned' : '') + '" aria-hidden="true">' + (complete ? '★' : '◇') +
+      '</span><button type="button" id="journal-' + region.id + '" data-region="' + region.id + '" aria-label="' +
+      region.name + ', ' + region.subject + (complete ? ', הושלם' : '') + '" title="' + region.subject + '">' + region.name + '</button></li>';
+  }).join('');
+  byId('castle-note').textContent = progress.won
+    ? 'האור חזר לממלכה! אפשר לתרגל שוב בכל אזור.'
+    : unlocked ? 'כל הכוכבים אצלך. טירת הצללים פתוחה!' : 'טירת הצללים תיפתח אחרי שתאספי את כל ששת הכוכבים.';
+}
+
+function goHome(focus = true) {
+  renderMap();
+  showView('home');
+  if (focus) (byId(returnToMap) || byId('page-title')).focus();
+}
+
+function startRegion(region, from) {
+  run = { region, questions: [...region.questions], index: 0, variant: 0, cleanRun: true, errors: 0, solved: false };
+  returnToMap = from;
+  showView('quest');
+  renderQuestion();
+  byId('quest-title').focus();
+}
+
+function openRegion(event) {
+  const trigger = event.target.closest('[data-region]');
+  if (!trigger || trigger.getAttribute('aria-disabled') === 'true') return;
+  const region = [...regions, boss].find(item => item.id === trigger.dataset.region);
+  startRegion(region, trigger.id);
+}
+
+function currentVersions() {
+  return run.questions[run.index];
+}
+
+function currentQuestion() {
+  return currentVersions()[run.variant];
+}
+
+let workedStep = 0;
+
+function mathLayout(formula) {
+  return formula.replace(/(-?\d+)\/(\d+)/g, (_, a, b) =>
+    `<span class="worked-fraction" role="math" aria-label="${a}/${b}"><span aria-hidden="true">${a}</span><span aria-hidden="true">${b}</span></span>`);
+}
+
+function scratchPreviewHTML(text) {
+  return mathLayout(text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
+}
+
+function scratchFraction(numerator, denominator) {
+  return /^-?\d+$/.test(numerator) && /^\d*[1-9]\d*$/.test(denominator) ? `${numerator}/${denominator}` : null;
+}
+
+function answerText(question) {
+  if (question.unit === '%') return math(question.answer + '%');
+  if (question.unit === '₪') return math(question.answer) + ' ש״ח';
+  return math(question.answer);
+}
+
+function renderWorked() {
+  const question = currentQuestion();
+  const [caption, formula] = question.steps[workedStep];
+  const last = workedStep === question.steps.length - 1;
+  const percent = question.percent;
+  const bar = last && percent >= 0 && percent <= 100 && Number.isFinite(percent)
+    ? `<div class="worked-percent" aria-hidden="true"><span style="width:${percent}%"></span></div><p class="percent-caption">${math(percent + '%')} ${question.chartLabel}</p>`
+    : '';
+  byId('worked-stage').innerHTML = `<div class="worked-board">${formula ? `<div class="worked-formula" dir="ltr">${mathLayout(formula)}</div>` : ''}${bar}</div><figcaption class="worked-caption">${caption}</figcaption>`;
+  byId('worked-counter').textContent = `שלב ${workedStep + 1} מתוך ${question.steps.length}`;
+  byId('worked-prev').disabled = workedStep === 0;
+  byId('worked-next').disabled = last;
+}
+
+function showWorked() {
+  if (!byId('worked').hidden) return;
+  workedStep = 0;
+  const method = currentQuestion().method;
+  const details = byId('worked-method');
+  details.hidden = method.length === 0;
+  details.open = false;
+  byId('worked-method-steps').innerHTML = method.map(([label, formula]) =>
+    `<li>${label}${formula ? ' ' + math(mathLayout(formula)) : ''}</li>`
+  ).join('');
+  byId('worked').hidden = false;
+  renderWorked();
+}
+
+function renderQuestion() {
+  const question = currentQuestion();
+  const extra = run.index >= run.region.questions.length;
+  run.errors = 0;
+  run.solved = false;
+  byId('quest-title').textContent = run.region.name;
+  byId('quest-count').textContent = extra ? 'אתגר רשות' : 'משימה ' + (run.index + 1) + ' מתוך ' + run.region.questions.length;
+  byId('story').textContent = extra ? 'ענית נכון בפעם הראשונה בכל משימות האזור. נפתח לך אתגר נוסף!' : run.region.story;
+  byId('story').classList.toggle('challenge', extra);
+  byId('question-switch').hidden = false;
+  byId('question-version').textContent = `גרסה ${run.variant + 1} מתוך ${currentVersions().length}`;
+  byId('problem').innerHTML = question.prompt;
+
+  const input = byId('answer');
+  input.value = '';
+  input.removeAttribute('aria-invalid');
+  input.inputMode = 'numeric';
+  byId('format').textContent = question.unit === '%' ? 'כתבי את מספר האחוזים, למשל 15 או 15%.'
+    : question.unit === '₪' ? 'כתבי את מספר השקלים.'
+    : 'כתבי את הכמות במספרים.';
+  byId('answer-form').hidden = false;
+  byId('hint-button').hidden = false;
+  byId('solution-button').hidden = true;
+  byId('next').hidden = true;
+  byId('skip-challenge').hidden = !extra;
+  byId('hint').innerHTML = '';
+  byId('worked').hidden = true;
+  byId('worked-stage').innerHTML = '';
+  feedback('');
+}
+
+function checkAnswer(question, raw) {
+  let value = raw.replace(/[\u200e\u200f\u061c]/g, '').trim();
+  if (question.unit === '%') value = value.replace(/\s*%$/, '');
+  if (question.unit === '₪') value = value.replace(/^₪\s*|\s*(?:₪|ש״ח|ש"ח|שקלים?)$/g, '');
+  if (!/^\d+(?:[.,]0+)?$/.test(value)) return 'format';
+  return Number(value.replace(',', '.')) === question.answer ? 'correct' : 'retry';
+}
+
+function feedback(message, tone = '') {
+  byId('feedback').innerHTML = message;
+  byId('feedback').dataset.tone = tone;
+}
+
+function submitAnswer(event) {
+  event.preventDefault();
+  if (run.solved) return;
+  const question = currentQuestion();
+  const input = byId('answer');
+  const raw = input.value;
+  if (!raw.trim()) {
+    input.setAttribute('aria-invalid', 'true');
+    feedback('כתבי תשובה כדי לבדוק אותה.', 'retry');
+    input.focus();
+    return;
+  }
+  const outcome = checkAnswer(question, raw);
+  if (outcome === 'format') {
+    input.setAttribute('aria-invalid', 'true');
+    feedback('כדאי לבדוק איך כתבת את המספר ולהיעזר בדוגמה שמתחת לשדה.', 'retry');
+    input.focus();
+    input.select();
+    return;
+  }
+  if (outcome === 'retry') {
+    run.cleanRun = false;
+    run.errors++;
+    input.setAttribute('aria-invalid', 'true');
+    feedback('נסי שוב. ' + question.hint, 'retry');
+    if (run.errors >= 2) byId('solution-button').hidden = false;
+    input.focus();
+    input.select();
+    return;
+  }
+  run.solved = true;
+  if (run.region !== boss && run.cleanRun && run.index === run.region.questions.length - 1) {
+    run.questions.push(run.region.challenge);
+  }
+  byId('answer-form').hidden = true;
+  byId('question-switch').hidden = true;
+  byId('hint-button').hidden = true;
+  byId('solution-button').hidden = true;
+  byId('skip-challenge').hidden = true;
+  byId('hint').innerHTML = '';
+  feedback('בדיוק! התשובה היא ' + answerText(question) + '.', 'good');
+  showWorked();
+  const next = byId('next');
+  next.textContent = run.index === run.questions.length - 1 ? 'סיימי' :
+    run.index === run.region.questions.length - 1 ? 'לאתגר הרשות' : 'למשימה הבאה';
+  next.hidden = false;
+  next.focus();
+}
+
+function finishRegion() {
+  const region = run.region;
+  const isBoss = region === boss;
+  const alreadyEarned = progress.stars.includes(region.id);
+  if (isBoss) progress.won = true;
+  else if (!alreadyEarned) progress.stars.push(region.id);
+  saveProgress();
+  renderMap();
+  showView('result');
+  byId('result-icon').textContent = isBoss ? '✦' : '★';
+  byId('result-title').textContent = isBoss ? 'החזרת את האור לממלכה!' : alreadyEarned ? 'סיימת את התרגול!' : 'כוכב חדש שלך!';
+  byId('result-copy').textContent = isBoss
+    ? 'פתחת את ארבעת המנעולים והחזרת את ששת הכוכבים למגדל. כל הכבוד, מצילת הממלכה!'
+    : !alreadyEarned && progress.stars.length === total
+      ? 'אספת את כל ששת הכוכבים. טירת הצללים פתוחה, ואתגר הסיום מחכה לך במפה.'
+      : 'סיימת את המשימות באזור "' + region.name + '". אספת ' + progress.stars.length + ' מתוך ' + total + ' כוכבים במסע.';
+  byId('result-title').focus();
+}
+
+byId('map-pins').addEventListener('click', openRegion);
+byId('stamp-list').addEventListener('click', openRegion);
+byId('quest-back').addEventListener('click', () => goHome());
+byId('result-back').addEventListener('click', () => goHome());
+byId('answer-form').addEventListener('submit', submitAnswer);
+byId('another-question').addEventListener('click', () => {
+  if (run.solved) return;
+  run.variant = (run.variant + 1) % currentVersions().length;
+  renderQuestion();
+});
+byId('hint-button').addEventListener('click', () => {
+  byId('hint').innerHTML = 'רמז — ' + currentQuestion().hint;
+});
+byId('solution-button').addEventListener('click', () => {
+  byId('hint').textContent = 'עברי בין שלבי הפתרון כדי לראות את החישוב. אחר כך הזיני את התשובה.';
+  showWorked();
+});
+for (const [id, offset, other] of [['worked-prev', -1, 'worked-next'], ['worked-next', 1, 'worked-prev']]) {
+  byId(id).addEventListener('click', () => {
+    workedStep += offset;
+    renderWorked();
+    if (byId(id).disabled) byId(other).focus();
+  });
+}
+byId('next').addEventListener('click', () => {
+  if (run.index === run.questions.length - 1) finishRegion();
+  else {
+    run.index++;
+    run.variant = 0;
+    renderQuestion();
+    byId('problem').focus();
+  }
+});
+byId('skip-challenge').addEventListener('click', finishRegion);
+byId('replay').addEventListener('click', () => startRegion(run.region, returnToMap));
+byId('reset').addEventListener('click', () => {
+  const dialog = byId('reset-dialog');
+  dialog.returnValue = '';
+  dialog.showModal();
+});
+byId('reset-dialog').addEventListener('close', event => {
+  if (event.target.returnValue !== 'reset') return;
+  progress = { stars: [], won: false };
+  run = null;
+  returnToMap = null;
+  resetScratch();
+  saveProgress();
+  goHome();
+});
+
+const scratchDialog = byId('scratch-dialog');
+const scratchText = byId('scratch-text');
+const scratchInsert = byId('scratch-insert');
+const scratchInsertOpen = byId('scratch-insert-open');
+const scratchCanvas = byId('scratch-canvas');
+const scratchUndo = byId('scratch-undo');
+const ink = scratchCanvas.getContext('2d');
+ink.strokeStyle = ink.fillStyle = '#244e36';
+ink.lineCap = 'round';
+ink.lineWidth = 5;
+const strokes = [];
+let activePointer = null;
+
+function setScratchMode(mode) {
+  for (const option of ['writing', 'drawing']) {
+    byId(`scratch-${option}`).setAttribute('aria-pressed', String(option === mode));
+    byId(`scratch-${option}-panel`).hidden = option !== mode;
+  }
+}
+
+function updateScratchPreview() {
+  const hasFraction = /\d+\/\d+/.test(scratchText.value);
+  byId('scratch-preview').hidden = !hasFraction;
+  byId('scratch-preview-lines').innerHTML = hasFraction ? scratchPreviewHTML(scratchText.value) : '';
+}
+
+function closeScratchInsert() {
+  scratchInsert.reset();
+  scratchInsert.hidden = true;
+  scratchInsertOpen.setAttribute('aria-expanded', 'false');
+}
+
+function drawScratchPoint(point, previous) {
+  ink.beginPath();
+  if (previous) {
+    ink.moveTo(previous.x, previous.y);
+    ink.lineTo(point.x, point.y);
+    ink.stroke();
+  } else {
+    ink.arc(point.x, point.y, ink.lineWidth / 2, 0, Math.PI * 2);
+    ink.fill();
+  }
+}
+
+function scratchPoint(event) {
+  const rect = scratchCanvas.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) / rect.width * scratchCanvas.width, y: (event.clientY - rect.top) / rect.height * scratchCanvas.height };
+}
+
+function redrawScratch() {
+  ink.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+  for (const stroke of strokes) stroke.forEach((point, i) => drawScratchPoint(point, stroke[i - 1]));
+  scratchUndo.disabled = strokes.length === 0;
+}
+
+function resetScratch() {
+  scratchText.value = '';
+  strokes.length = 0;
+  activePointer = null;
+  redrawScratch();
+  updateScratchPreview();
+  closeScratchInsert();
+  setScratchMode('writing');
+}
+
+byId('scratch-open').onclick = () => scratchDialog.showModal();
+scratchDialog.addEventListener('close', () => {
+  activePointer = null;
+  closeScratchInsert();
+  byId('scratch-open').focus();
+});
+byId('scratch-writing').onclick = () => setScratchMode('writing');
+byId('scratch-drawing').onclick = () => setScratchMode('drawing');
+scratchText.addEventListener('input', updateScratchPreview);
+scratchInsertOpen.onclick = () => {
+  if (!scratchInsert.hidden) {
+    closeScratchInsert();
+    return;
+  }
+  scratchInsert.hidden = false;
+  scratchInsertOpen.setAttribute('aria-expanded', 'true');
+  byId('scratch-numerator').focus();
+};
+byId('scratch-insert-cancel').onclick = () => {
+  closeScratchInsert();
+  scratchInsertOpen.focus();
+};
+scratchInsert.onsubmit = event => {
+  event.preventDefault();
+  const fraction = scratchFraction(byId('scratch-numerator').value, byId('scratch-denominator').value);
+  if (fraction === null) return;
+  const start = scratchText.selectionStart;
+  const end = scratchText.selectionEnd;
+  const before = /[\d/]$/.test(scratchText.value.slice(0, start)) ? ' ' : '';
+  const after = /^[\d/]/.test(scratchText.value.slice(end)) ? ' ' : '';
+  scratchText.setRangeText(before + fraction + after, start, end, 'end');
+  updateScratchPreview();
+  closeScratchInsert();
+  scratchText.focus();
+};
+scratchCanvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || activePointer !== null) return;
+  activePointer = event.pointerId;
+  scratchCanvas.setPointerCapture(event.pointerId);
+  const point = scratchPoint(event);
+  strokes.push([point]);
+  drawScratchPoint(point);
+  scratchUndo.disabled = false;
+});
+scratchCanvas.addEventListener('pointermove', event => {
+  if (event.pointerId !== activePointer) return;
+  const stroke = strokes.at(-1);
+  const point = scratchPoint(event);
+  drawScratchPoint(point, stroke.at(-1));
+  stroke.push(point);
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  scratchCanvas.addEventListener(type, event => {
+    if (event.pointerId === activePointer) activePointer = null;
+  });
+}
+scratchUndo.onclick = () => {
+  activePointer = null;
+  strokes.pop();
+  redrawScratch();
+  if (scratchUndo.disabled) byId('scratch-drawing').focus();
+};
+
+function drawMap() {
+  const canvas = byId('terrain');
+  const ctx = canvas.getContext('2d');
+  const {width, height} = canvas;
+  const paint = (path, fill, stroke, lineWidth = 1) => {
+    const shape = new Path2D(path);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill(shape);
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke(shape);
+    }
+  };
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const wash = ctx.createLinearGradient(0, 0, width, height);
+  wash.addColorStop(0, '#cedfe2');
+  wash.addColorStop(.7, '#aad1c6');
+  wash.addColorStop(1, '#a2c2b9');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, width, height);
+  const land = 'M45 114 Q90 39 210 28 Q332 1 419 53 Q479 71 545 46 Q700 20 834 69 Q906 94 932 172 Q947 236 908 286 Q890 307 914 370 Q954 472 879 512 Q801 570 671 524 Q623 511 559 532 Q489 563 421 533 Q362 497 297 511 Q215 559 151 504 Q126 471 98 464 Q16 447 31 364 Q60 299 31 256 Q-3 199 45 114 Z';
+  paint(land, '#9ab5a0', '#deead4', 15);
+  paint(land, '#dddbae', '#6b8768', 3);
+  paint('M64 129 Q132 47 215 58 Q300 23 356 53 Q389 80 365 116 Q329 137 337 176 Q339 211 273 228 Q201 255 174 306 Q104 279 65 260 Q37 222 64 129 Z', '#b9c49b');
+  paint('M562 78 Q686 37 833 95 Q932 129 904 238 Q880 272 823 261 Q791 267 778 318 Q745 354 681 326 Q644 295 607 301 Q528 298 534 223 Q565 171 517 146 Q490 113 562 78 Z', '#c6ce9c');
+  paint('M643 331 Q739 353 777 286 Q825 260 870 314 Q925 380 898 433 Q887 484 797 496 Q733 499 678 481 Q604 493 582 438 Q564 394 643 331 Z', '#91aa77');
+  paint('M96 328 Q168 304 226 299 Q289 288 321 357 Q356 384 342 452 Q308 487 226 507 Q188 514 160 480 Q132 441 89 446 Q53 443 65 386 Z', '#ddc791');
+  paint('M348 161 Q385 151 417 152 Q475 148 524 192 Q571 227 556 292 Q542 332 564 363 Q589 415 565 486 L545 516 Q498 543 448 524 Q434 491 463 462 Q501 425 465 391 Q430 356 445 315 Q470 271 449 257 Q418 244 389 247 Q329 249 315 215 Q298 184 348 161 Z', '#94bdaf', '#678f84', 3);
+  paint('M334 179 Q380 158 434 164 Q491 159 520 203 Q549 243 514 256 Q487 270 452 253 Q417 239 392 239 Q330 246 322 213 Q316 194 334 179 Z', '#8bb9af', '#6a9c91', 1.4);
+  paint('M466 264 Q494 273 483 305 Q461 350 505 388 Q551 430 510 468 Q483 504 499 530', null, '#b9d0b5', 4);
+  paint('M362 213 q24 8 42 0 M431 225 q19 5 33 0 M379 187 q20 -4 38 0 M464 197 q18 2 26 11 M493 330 q15 10 21 20 M522 429 q1 12 -5 20', null, '#d1e4c8', 2);
+  paint('M121 99 Q213 102 236 164 Q267 218 205 249 Q131 297 172 384 Q220 465 290 462 Q380 452 439 471 Q532 484 590 459 Q686 436 732 399 Q790 347 757 287 Q723 256 763 201 Q799 143 726 113 Q601 65 513 104 Q476 120 407 147', null, '#f6e9bd', 12);
+  ctx.setLineDash([5, 8]);
+  paint('M121 99 Q213 102 236 164 Q267 218 205 249 Q131 297 172 384 Q220 465 290 462 Q380 452 439 471 Q532 484 590 459 Q686 436 732 399 Q790 347 757 287 Q723 256 763 201 Q799 143 726 113 Q601 65 513 104 Q476 120 407 147', null, '#9a7847', 2.2);
+  ctx.setLineDash([]);
+
+  function tree(x, y, scale, variant) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    paint('M0 0 L0 11 M-9 11 Q0 8 9 11', null, '#64714b', 2);
+    paint('M-12 2 L-7 -7 L-10 -7 L-4 -15 L-6 -15 L0 -25 L7 -15 L5 -15 L11 -7 L8 -7 L13 2 Z',
+      variant ? '#648458' : '#779763', '#4d714d', 1.2);
+    paint('M0 -22 L0 -3 L7 0', null, '#9caf7e', 1);
+    ctx.restore();
+  }
+  const grove = [
+    [637, 347, 1.1], [664, 338, .88], [688, 357, 1.16], [648, 373, 1.05], [687, 387, .85],
+    [840, 342, 1.1], [873, 348, .8], [851, 377, 1.22], [882, 393, .85], [820, 385, .92],
+    [804, 426, 1.18], [855, 451, 1.27], [830, 463, .91], [790, 468, .76],
+    [630, 464, .85], [671, 463, 1.02], [713, 458, .9], [698, 482, .8],
+    [626, 144, .88], [656, 145, .7], [669, 170, .85], [647, 183, .85],
+    [300, 102, .83], [322, 114, .7], [315, 136, .95], [286, 137, .85],
+    [112, 298, .86], [133, 318, .75], [96, 329, .98]
+  ];
+  grove.forEach(([x, y, scale], index) => tree(x, y, scale, index % 2));
+
+  function mountain(x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    paint('M-40 21 L-22 -4 L-16 -4 L-2 -31 L7 -22 L22 3 L39 21 Z', '#989677', '#666f55', 1.8);
+    paint('M-2 -31 L7 -22 L22 3 L13 0 L8 -8 L3 -4 L-1 -12 L-9 -5 L-16 -4 Z', '#eeead0', '#888b67', .7);
+    paint('M-2 -28 L2 -13 L-3 -4 L-5 6 L-13 21 M2 -13 L7 -9 M13 3 L21 17', null, '#73775b', 1.2);
+    ctx.restore();
+  }
+  [[194, 94, .9], [224, 79, 1.35], [265, 98, 1.02], [551, 133, 1.03], [579, 125, 1.3],
+    [610, 130, .95], [783, 122, 1.14], [831, 133, 1.22], [867, 159, .99], [828, 174, .88]].forEach(m => mountain(...m));
+
+  paint('M70 111 L70 62 L81 62 L81 52 L93 52 L93 62 L104 62 L104 81 L137 81 L137 60 L147 60 L147 50 L159 50 L159 60 L171 60 L171 111 Z', '#9e827c', '#654d56', 2.5);
+  paint('M102 81 L102 57 L117 37 L132 57 L132 81 Z', '#805367', '#654d56', 2);
+  paint('M109 108 v-13 q9 -13 17 0 v13 M78 81 h10 M149 81 h12 M118 37 V21 l25 4 -25 5', null, '#553c4c', 2.8);
+  paint('M744 228 q14 -40 42 -40 q28 0 42 40 h-19 q-9 -19 -23 -19 q-13 0 -23 19 z', '#c7a274', '#785b42', 2.3);
+  paint('M764 204 l5 5 M777 196 l3 7 M790 195 l-1 8 M803 200 l-3 8 M814 211 l-5 4', null, '#8c6546', 1.5);
+  paint('M126 245 L136 200 L174 200 L183 245 Z M127 200 Q155 159 183 200 Z M157 200 l9 -19 l15 -9', '#c1a987', '#645a51', 2);
+  paint('M155 236 v-19 M140 211 l9 1 M169 211 l-8 1', null, '#614a48', 1.5);
+  paint('M198 405 h63 v29 h-63 z M190 405 l14 -21 h51 l15 21 z', '#f2e0a3', '#86623c', 2);
+  paint('M195 405 l15 -21 h8 l-8 21 z M224 405 l4 -21 h8 l3 21 z M252 405 l-8 -21 h8 l14 21 z', '#b67958', null);
+  paint('M199 427 h61 M224 428 v-14 h14 v14', null, '#86623c', 2);
+  paint('M535 470 Q556 484 580 465 Q572 486 550 487 Z M557 472 v-29 l18 17 z', '#b3885e', '#705535', 2);
+  paint('M364 212 q18 4 36 -1 q-7 9 -27 9 z M382 214 v-21 l12 15 z', '#bc925e', '#72583b', 1.7);
+
+  let seed = 29;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 6200; i++) {
+    const x = random() * width;
+    const y = random() * height;
+    ctx.fillStyle = i % 3 ? '#f8efce32' : '#414f4122';
+    ctx.fillRect(x, y, 1 + random() * 2, 1);
+  }
+  paint('M874 471 v68 M840 505 h68 M864 495 l21 21 M864 516 l21 -21', null, '#466458', 1.3);
+  paint('M874 470 l7 29 l27 6 l-27 6 l-7 28 l-7 -28 l-27 -6 l27 -6 z', '#f6e7ba', '#466458', 1.4);
+  paint('M874 470 v35 l-7 -6 z M908 505 h-34 l7 -6 z M874 539 v-34 l7 6 z M840 505 h34 l-7 6 z', '#688c79', null);
+  paint('M45 489 q14 4 26 0 m-18 12 q14 4 26 0 m-21 10 q12 4 25 0 M924 455 q10 3 20 0 m-21 10 q11 4 20 0 M901 65 q12 4 23 0', null, '#668d85', 1.6);
+}
+
+renderMap();
+drawMap();
+</script>
+</body>
+</html>
